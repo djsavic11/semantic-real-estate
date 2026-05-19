@@ -189,7 +189,7 @@ Implementation notes:
 
 ### T-10 — Add property detail page route
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 1 — Listing Data and UI
 
@@ -283,5 +283,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | D-3 | T-7  | chose an ESM seed script (`prisma/seed.mjs`) wired via `package.json` so seeding runs with plain Node and passes the repo's ESLint rules without adding ts-node/tsx |
 | D-4 | T-8  | chose to disable `tsc` incremental mode in `npm run typecheck` because the incremental cache could reference missing `.next/types/*` files and break typechecking |
 | D-5 | T-9  | chose to force the home page dynamic (`dynamic = "force-dynamic"`) so it can read from the database at request time without failing during `next build` prerendering |
+| D-6 | T-10 | kept Next.js route `params` typed as `Promise<{ id: string }>` (and awaited it) because `next typegen` in Next 16.2.6 expects async params for App Router page props in this repo |
 
 <!-- Add new decisions here as work progresses -->
