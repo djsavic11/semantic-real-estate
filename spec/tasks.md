@@ -53,7 +53,7 @@ Implementation notes:
 
 ### T-2 — Add local PostgreSQL Docker setup
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 0 — Project Bootstrap
 
