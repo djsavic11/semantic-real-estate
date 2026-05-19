@@ -128,7 +128,7 @@ Implementation notes:
 
 ### T-4 — Add tRPC health check
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 0 — Project Bootstrap
 
