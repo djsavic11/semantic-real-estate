@@ -8,11 +8,29 @@ function isoDate(dateString) {
 }
 
 function photoSet(listingId, count) {
-  return Array.from({ length: count }, (_, idx) => ({
-    url: `/seed/${listingId}/${idx + 1}`,
-    alt: `Photo ${idx + 1}`,
-    order: idx
-  }));
+  const poolSize = 12;
+
+  function hashString(input) {
+    let hash = 0;
+    for (let i = 0; i < input.length; i += 1) {
+      hash = (hash * 31 + input.charCodeAt(i)) >>> 0;
+    }
+    return hash;
+  }
+
+  function pickImageIndex(seed) {
+    return (hashString(seed) % poolSize) + 1;
+  }
+
+  return Array.from({ length: count }, (_, idx) => {
+    const imageIdx = pickImageIndex(`${listingId}:${idx}`);
+    const file = String(imageIdx).padStart(2, "0");
+    return {
+      url: `/seed-real/seed-${file}.png`,
+      alt: `Photo ${idx + 1}`,
+      order: idx
+    };
+  });
 }
 
 function computePricePerSqm({ transactionType, priceAmount, area, pricePerSqm }) {

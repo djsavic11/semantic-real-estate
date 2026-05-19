@@ -306,6 +306,43 @@ Suggested verification:
 - `npm run build`
 - Manual browser check of a listing with photos.
 
+### T-13 — Add AI-generated seed image pool
+
+State: Done [x]
+
+Milestone: Milestone 1 — Listing Data and UI
+
+Goal: Replace placeholder seed images with a small pool of realistic, AI-generated photos to improve the demo feel.
+
+Spec references:
+
+- `spec/spec.md` section 11: seeded listing data should be demoable and repeatable locally.
+- `spec/listing-card.spec.md`: cards can show a cover photo when available; should not show broken images.
+- `spec/property-details-page.spec.md`: gallery photos are ordered and should feel like real listing media.
+
+In scope:
+
+- Add a small set of realistic sample listing photos to the repo under a deterministic path.
+- Wire the seed script so listings pick images deterministically from that pool.
+
+Out of scope:
+
+- Generating unique photos per listing, external hosting/CDN, and real photos.
+
+Acceptance checks:
+
+- Seeded listings with photos render real images on cards and in the details gallery.
+- The pool size is small enough to keep the repo reasonable.
+
+Suggested verification:
+
+- `npx prisma db seed`
+- Manual browser check of at least 2 listings with photos.
+
+Notes:
+
+- `npx prisma db seed` fails if PostgreSQL isn't running locally (`localhost:5432`).
+
 ---
 
 ## Decisions
@@ -321,5 +358,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | D-5 | T-9  | chose to force the home page dynamic (`dynamic = "force-dynamic"`) so it can read from the database at request time without failing during `next build` prerendering |
 | D-6 | T-10 | kept Next.js route `params` typed as `Promise<{ id: string }>` (and awaited it) because `next typegen` in Next 16.2.6 expects async params for App Router page props in this repo |
 | D-7 | T-12 | served seeded listing photos via a deterministic `/seed/[listingId]/[index]` route (SVG placeholder) instead of committing many binary image files, keeping the repo small and the seed repeatable |
+| D-8 | T-13 | committed a small pool (12) of AI-generated photos under `public/seed-real/` and mapped seeded listings to them deterministically, trading per-listing uniqueness for repo size and repeatability |
 
 <!-- Add new decisions here as work progresses -->
