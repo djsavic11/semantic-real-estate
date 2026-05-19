@@ -3,10 +3,14 @@ import { notFound } from "next/navigation";
 import { TRPCError } from "@trpc/server";
 
 import { ListingGallery } from "@/components/listings/ListingGallery";
+import { ListingCard } from "@/components/listings/ListingCard";
 import { createTRPCContext } from "@/server/api/trpc";
 import {
   getListingDetail,
+  getSimilarListingCards,
   listingByIdInputSchema,
+  similarListingsInputSchema,
+  type ListingCardDto,
   type ListingDetailDto
 } from "@/server/services/listingsService";
 
@@ -70,10 +74,14 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
   const { id } = await params;
 
   let listing: ListingDetailDto;
+  let similarListings: ListingCardDto[] = [];
   try {
     const ctx = createTRPCContext();
     const input = listingByIdInputSchema.parse({ id });
     listing = await getListingDetail(ctx, input);
+
+    const similarInput = similarListingsInputSchema.parse({ id, limit: 6 });
+    similarListings = await getSimilarListingCards(ctx, similarInput);
   } catch (error) {
     if (error instanceof TRPCError && error.code === "NOT_FOUND") {
       notFound();
@@ -244,6 +252,19 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
               </div>
             ) : null}
           </div>
+        </section>
+
+        <section className="rounded-lg border border-slate-200 bg-white p-4">
+          <h2 className="text-sm font-semibold text-slate-900">Similar listings</h2>
+          {similarListings.length ? (
+            <div className="mt-4 grid grid-cols-1 gap-4">
+              {similarListings.map((row) => (
+                <ListingCard key={row.id} listing={row} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-3 text-sm text-slate-600">No similar listings available.</div>
+          )}
         </section>
 
         <section className="rounded-lg border border-slate-200 bg-white p-4">

@@ -230,7 +230,7 @@ Implementation notes:
 
 ### T-11 — Add similar listings on details
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 1 — Listing Data and UI
 
@@ -359,5 +359,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | D-6 | T-10 | kept Next.js route `params` typed as `Promise<{ id: string }>` (and awaited it) because `next typegen` in Next 16.2.6 expects async params for App Router page props in this repo |
 | D-7 | T-12 | served seeded listing photos via a deterministic `/seed/[listingId]/[index]` route (SVG placeholder) instead of committing many binary image files, keeping the repo small and the seed repeatable |
 | D-8 | T-13 | committed a small pool (12) of AI-generated photos under `public/seed-real/` and mapped seeded listings to them deterministically, trading per-listing uniqueness for repo size and repeatability |
+| D-9 | T-11 | implemented similar-listings ranking in the service layer (deterministic sort by neighborhood match, then price/area deltas) to keep Prisma queries simple and easy to replace with vector similarity later |
 
 <!-- Add new decisions here as work progresses -->

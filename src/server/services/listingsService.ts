@@ -1,7 +1,13 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { findListingById, findListingCards } from "@/server/repositories/listingsRepository";
+import { ListingStatus } from "@prisma/client";
+
+import {
+  findListingById,
+  findListingCards,
+  findSimilarListingCardCandidates
+} from "@/server/repositories/listingsRepository";
 import type { TRPCContext } from "@/server/api/trpc";
 
 export const listingsListInputSchema = z
@@ -41,43 +47,45 @@ export type ListingCardDto = {
   updatedAt: Date | null;
 };
 
+function toListingCardDto(row: Awaited<ReturnType<typeof findListingCards>>[number]): ListingCardDto {
+  const cover = row.photos[0] ?? null;
+
+  return {
+    id: row.id,
+    url: `/listings/${row.id}`,
+    title: row.title,
+    transactionType: row.transactionType,
+    propertyType: row.propertyType,
+    propertySubtype: row.propertySubtype,
+    price: {
+      amount: row.priceAmount,
+      currency: row.currency,
+      period: row.pricePeriod,
+      perSqm: row.pricePerSqm
+    },
+    area: row.area,
+    rooms: row.rooms,
+    heating: row.heating,
+    location: {
+      primary: row.locationPrimary,
+      secondary: row.locationSecondary
+    },
+    registrationStatus: row.registrationStatus,
+    furnishing: row.furnishing,
+    parking: row.parking,
+    availability: row.availability,
+    imageUrl: cover?.url ?? null,
+    imageAlt: cover?.alt ?? null,
+    isPromoted: row.isPromoted,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt
+  };
+}
+
 export async function getListingCards(ctx: TRPCContext, input: z.infer<typeof listingsListInputSchema>) {
   const rows = await findListingCards(ctx.prisma, input.limit);
 
-  return rows.map((row) => {
-    const cover = row.photos[0] ?? null;
-
-    return {
-      id: row.id,
-      url: `/listings/${row.id}`,
-      title: row.title,
-      transactionType: row.transactionType,
-      propertyType: row.propertyType,
-      propertySubtype: row.propertySubtype,
-      price: {
-        amount: row.priceAmount,
-        currency: row.currency,
-        period: row.pricePeriod,
-        perSqm: row.pricePerSqm
-      },
-      area: row.area,
-      rooms: row.rooms,
-      heating: row.heating,
-      location: {
-        primary: row.locationPrimary,
-        secondary: row.locationSecondary
-      },
-      registrationStatus: row.registrationStatus,
-      furnishing: row.furnishing,
-      parking: row.parking,
-      availability: row.availability,
-      imageUrl: cover?.url ?? null,
-      imageAlt: cover?.alt ?? null,
-      isPromoted: row.isPromoted,
-      createdAt: row.createdAt,
-      updatedAt: row.updatedAt
-    } satisfies ListingCardDto;
-  });
+  return rows.map((row) => toListingCardDto(row));
 }
 
 export const listingByIdInputSchema = z.object({
@@ -181,4 +189,88 @@ export async function getListingDetail(ctx: TRPCContext, input: z.infer<typeof l
     publishedAt: row.publishedAt,
     updatedAt: row.updatedAt
   } satisfies ListingDetailDto;
+}
+
+export const similarListingsInputSchema = z
+  .object({
+    id: z.string().min(1),
+    limit: z.number().int().min(1).max(12).optional()
+  })
+  .transform((value) => ({ id: value.id, limit: value.limit ?? 6 }));
+
+function absDiff(a: number, b: number) {
+  return Math.abs(a - b);
+}
+
+export async function getSimilarListingCards(
+  ctx: TRPCContext,
+  input: z.infer<typeof similarListingsInputSchema>
+): Promise<ListingCardDto[]> {
+  const listing = await findListingById(ctx.prisma, input.id);
+  if (!listing) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Listing not found" });
+  }
+
+  const candidateLimit = Math.max(24, input.limit * 8);
+  const primaryStatuses: ListingStatus[] = [ListingStatus.active];
+  const fallbackStatuses: ListingStatus[] = [
+    ListingStatus.active,
+    ListingStatus.reserved,
+    ListingStatus.expired,
+    ListingStatus.sold,
+    ListingStatus.rented
+  ];
+
+  const baseCriteria = {
+    listingId: listing.id,
+    transactionType: listing.transactionType,
+    propertyType: listing.propertyType,
+    city: listing.city,
+    neighborhood: listing.neighborhood,
+    locationPrimary: listing.locationPrimary
+  };
+
+  const candidates = await findSimilarListingCardCandidates(ctx.prisma, {
+    ...baseCriteria,
+    statuses: primaryStatuses,
+    limit: candidateLimit
+  });
+
+  if (candidates.length < input.limit) {
+    const fallback = await findSimilarListingCardCandidates(ctx.prisma, {
+      ...baseCriteria,
+      statuses: fallbackStatuses,
+      limit: candidateLimit
+    });
+    const seen = new Set(candidates.map((row) => row.id));
+    for (const row of fallback) {
+      if (!seen.has(row.id)) candidates.push(row);
+    }
+  }
+
+  const targetPrice = listing.priceAmount;
+  const targetArea = listing.area;
+
+  candidates.sort((a, b) => {
+    const aNeighborhoodMatch = listing.neighborhood && a.neighborhood === listing.neighborhood ? 1 : 0;
+    const bNeighborhoodMatch = listing.neighborhood && b.neighborhood === listing.neighborhood ? 1 : 0;
+    if (aNeighborhoodMatch !== bNeighborhoodMatch) return bNeighborhoodMatch - aNeighborhoodMatch;
+
+    const aPriceDelta = absDiff(a.priceAmount, targetPrice);
+    const bPriceDelta = absDiff(b.priceAmount, targetPrice);
+    if (aPriceDelta !== bPriceDelta) return aPriceDelta - bPriceDelta;
+
+    const aAreaDelta =
+      typeof targetArea === "number" && typeof a.area === "number" ? absDiff(a.area, targetArea) : Number.POSITIVE_INFINITY;
+    const bAreaDelta =
+      typeof targetArea === "number" && typeof b.area === "number" ? absDiff(b.area, targetArea) : Number.POSITIVE_INFINITY;
+    if (aAreaDelta !== bAreaDelta) return aAreaDelta - bAreaDelta;
+
+    if (a.isPromoted !== b.isPromoted) return a.isPromoted ? -1 : 1;
+
+    if (a.createdAt.getTime() !== b.createdAt.getTime()) return b.createdAt.getTime() - a.createdAt.getTime();
+    return a.id.localeCompare(b.id);
+  });
+
+  return candidates.slice(0, input.limit).map((row) => toListingCardDto(row));
 }
