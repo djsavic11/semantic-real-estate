@@ -16,6 +16,7 @@ Read this file before doing anything else in this repository.
 | `spec/spec.md`   | What the system does. Behavior, rules, runtime constraints.      | Human          |
 | `spec/plan.md`   | How and when we build it. Phases, sequencing, build constraints. | Human          |
 | `spec/tasks.md`  | What to work on. Task queue (T-N) and decisions log (D-N).       | Agent          |
+| `spec/tasks.archive.md` | Archived completed task bodies for historical context.    | Agent          |
 | `README.md`      | Onboarding for humans. Not read by agents.                       | Human          |
 
 ---
@@ -29,6 +30,7 @@ When starting any session:
    - Read `spec/spec.md` when behavior, validation, errors, configuration, or runtime constraints matter.
    - Read `spec/plan.md` when phases, sequencing, build constraints, or done criteria matter.
    - Read `spec/tasks.md` when selecting, updating, or auditing task state.
+   - Read `spec/tasks.archive.md` only when historical completed-task detail is needed.
 3. Follow the selected skill's `SKILL.md` if it defines a stricter read set.
 
 ---
@@ -39,6 +41,7 @@ When starting any session:
 - **One task at a time** — pick the top Todo task; do not start a second task while one is Doing, even when using `$run-tasks`
 - **One home per fact** — behavior rules and runtime constraints live only in `spec/spec.md`; build constraints and sequencing live only in `spec/plan.md`; do not duplicate
 - **Finish every task** — `$start-task` must run tests, mark the task Done, record any non-obvious decision, stage changes, and create the commit
+- **Archive completed milestones** — keep active Todo, Doing, and Blocked tasks in `spec/tasks.md`; move completed task bodies to `spec/tasks.archive.md` after a milestone or coherent batch is complete, leaving a compact completed index in `spec/tasks.md`
 - **Ask, don't assume** — if a behavior rule is ambiguous or a task is unclear, ask before implementing
 
 ---
