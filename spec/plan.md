@@ -27,6 +27,14 @@ Primary rule:
 
 > Working vertical slice first, architecture polish second.
 
+The detailed product specs for listing cards, property search/filtering, and property details are canonical inputs for the relevant milestones:
+
+- `spec/listing-card.spec.md` drives listing card implementation.
+- `spec/search-filtering.spec.md` drives search form, filter behavior, result pre-counts, filter chips, reset behavior, and sorting.
+- `spec/property-details-page.spec.md` drives property detail page implementation.
+
+These files replace the earlier short milestone-level assumptions for those domains. The milestones below still control sequencing and scope boundaries.
+
 ## 3. Initial Technical Stack
 
 ### Frontend
@@ -161,13 +169,14 @@ Tasks:
 - define Prisma schema
 - create migration
 - create seed script with 30–50 listings
-- create listing card component
-- create listing detail page
+- create listing card component using `spec/listing-card.spec.md`
+- create listing detail page using `spec/property-details-page.spec.md`
 
 Done when:
 
 - seeded listings appear in UI
-- listing detail page works
+- listing cards follow the required card data, visual, badge, and fallback behavior
+- listing detail page follows the required structure, status handling, and minimum detail data model
 
 ## Milestone 2 — Structured Search
 
@@ -175,8 +184,10 @@ Goal: standard filter-based search works before AI.
 
 Tasks:
 
-- implement search form
-- implement filters
+- implement search form using `spec/search-filtering.spec.md`
+- implement filters from `spec/search-filtering.spec.md`
+- implement result pre-count behavior
+- implement active filter chips, individual filter removal, reset all filters, and sorting
 - create listings.search tRPC procedure
 - query database using structured filters
 - add loading and empty states
@@ -184,6 +195,7 @@ Tasks:
 Done when:
 
 - user can search/filter listings without semantic search
+- filter behavior, result pre-counts, chips, reset behavior, and sorting match `spec/search-filtering.spec.md`
 
 ## Milestone 3 — Semantic Search
 
@@ -311,8 +323,8 @@ Prefer prompts like:
 Implement Milestone 1 only:
 - Prisma schema
 - seed script
-- listing cards
-- listing detail page
+- listing cards using spec/listing-card.spec.md
+- listing detail page using spec/property-details-page.spec.md
 Do not add auth, maps, AI, or deployment changes.
 ```
 

@@ -2,6 +2,8 @@
 
 # AI Real Estate Semantic Search — Specification
 
+last-verified: not yet verified
+
 ## 1. Product Goal
 
 Build a demo-able AI-native real estate search application that helps users find and compare property listings using natural-language search, structured filters, semantic retrieval, and AI-generated explanations.
@@ -50,51 +52,49 @@ They may express preferences such as:
 7. User selects 2–3 listings for comparison.
 8. System generates a comparison summary.
 
-## 5. Structured Filters
+## 5. Canonical Detailed Specs
 
-The product should support these filters:
+Detailed product behavior for listing cards, property search/filtering, and property details is defined in separate canonical specs:
 
-- city
-- neighborhood
-- max price
-- minimum area
-- number of rooms
-- parking
-- pet-friendly
-- balcony
-- elevator
+- `spec/listing-card.spec.md` defines the search result listing card data model, visual rules, badges, and fallback states.
+- `spec/search-filtering.spec.md` defines transaction type selection, property types, locations, filters, sorting, result pre-count behavior, active filter chips, and reset behavior.
+- `spec/property-details-page.spec.md` defines the property details page structure, gallery, characteristics, financial/legal/location data, status handling, actions, and minimum detail data model.
+
+For those domains, the detailed spec files are the source of truth. This file keeps the product-wide behavior, AI constraints, comparison behavior, runtime constraints, non-goals, and success criteria.
+
+If a detailed spec describes functionality that is deferred by `spec/plan.md`, the behavior remains valid product scope but must follow the sequencing and build constraints in the plan.
+
+## 6. Structured Search and Filtering
+
+Structured search and filtering behavior is defined by `spec/search-filtering.spec.md`.
+
+The product should support buying and renting flows, structured filters, sorting, result pre-counts, active filter chips, individual filter removal, and resetting all filters as defined there.
 
 Structured filters should narrow results but should not replace semantic search.
 
-## 6. Listing Result Behavior
+Semantic search should work alongside structured filters: filters constrain the candidate result set, while semantic retrieval and ranking help identify listings that match the user's natural-language intent.
 
-Each listing result should display:
+## 7. Listing Result Behavior
 
-- title
-- price
-- location
-- area
-- rooms
-- main features
-- short description
-- match explanation
-- relevance score or relevance indicator
+Listing result card behavior is defined by `spec/listing-card.spec.md`.
+
+Search results should use the listing card data model, visual emphasis, badges, and fallback states defined there.
+
+AI-assisted search results may additionally display a short match explanation and relevance indicator when a natural-language query is present.
 
 The match explanation should answer:
 
 > “Why is this listing relevant to my query?”
 
-## 7. Listing Detail Behavior
+## 8. Listing Detail Behavior
 
-The listing detail page should display:
+Listing detail page behavior is defined by `spec/property-details-page.spec.md`.
 
-- full description
-- property attributes
-- generated pros and cons
-- match explanation
-- option to add to comparison
+The details page should use the page structure, data model, status handling, fallback expectations, and user actions defined there.
 
-## 8. Comparison Behavior
+AI-assisted detail content may additionally include generated pros and cons and a match explanation when enough listing data and user query context are available.
+
+## 9. Comparison Behavior
 
 Users should be able to compare 2–3 listings.
 
@@ -107,7 +107,7 @@ The comparison output should include:
 
 The system should avoid pretending certainty when the data is incomplete.
 
-## 9. AI Behavior Constraints
+## 10. AI Behavior Constraints
 
 AI output should be:
 
@@ -121,7 +121,7 @@ AI should not invent unavailable facts.
 
 If a listing does not contain information about schools, safety, transport, or neighborhood quality, the system should not claim those things as facts.
 
-## 10. Runtime/Product Constraints
+## 11. Runtime/Product Constraints
 
 The application should:
 
@@ -131,7 +131,7 @@ The application should:
 - use AI as assistance, not as the entire interface
 - provide useful results even before advanced agentic features exist
 
-## 11. Non-Goals
+## 12. Non-Goals
 
 The first version should not include:
 
@@ -145,7 +145,7 @@ The first version should not include:
 - CopilotKit / AG-UI as a core dependency
 - production marketplace behavior
 
-## 12. Success Criteria
+## 13. Success Criteria
 
 The project is successful when it can be demoed in 3–5 minutes:
 
@@ -156,7 +156,7 @@ The project is successful when it can be demoed in 3–5 minutes:
 5. User compares selected listings.
 6. The demo clearly shows semantic search plus AI-assisted decision support.
 
-## 13. Portfolio Positioning
+## 14. Portfolio Positioning
 
 The project should communicate:
 
