@@ -148,7 +148,7 @@ Implementation notes:
 
 ### T-9 — Render listing cards from database
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 1 — Listing Data and UI
 
@@ -282,5 +282,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | D-2 | T-5  | added `GET /api/health` as a convenience wrapper over the tRPC health procedure so humans can verify health from a browser/curl without knowing the tRPC HTTP URL shape |
 | D-3 | T-7  | chose an ESM seed script (`prisma/seed.mjs`) wired via `package.json` so seeding runs with plain Node and passes the repo's ESLint rules without adding ts-node/tsx |
 | D-4 | T-8  | chose to disable `tsc` incremental mode in `npm run typecheck` because the incremental cache could reference missing `.next/types/*` files and break typechecking |
+| D-5 | T-9  | chose to force the home page dynamic (`dynamic = "force-dynamic"`) so it can read from the database at request time without failing during `next build` prerendering |
 
 <!-- Add new decisions here as work progresses -->
