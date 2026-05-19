@@ -90,7 +90,7 @@ Implementation notes:
 
 ### T-3 — Add Prisma baseline and database connectivity
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 0 — Project Bootstrap
 
