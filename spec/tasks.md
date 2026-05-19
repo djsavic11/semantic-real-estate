@@ -12,7 +12,7 @@ Checkbox markers: **Todo** `[ ]` | **Doing** `[~]` | **Blocked** `[!]` | **Done*
 
 ### T-1 — Scaffold the Next.js app shell
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 0 — Project Bootstrap
 
@@ -209,6 +209,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 
 | ID  | Task | Decision                     |
 | --- | ---- | ---------------------------- |
-| —   | —    | _No decisions recorded yet._ |
+| D-1 | T-1  | chose `--webpack` scripts over Turbopack because `next build` with Turbopack fails in this environment (`Operation not permitted` during CSS processing) |
 
 <!-- Add new decisions here as work progresses -->
