@@ -201,6 +201,252 @@ Implementation notes:
 
 - Keep README content practical and short; deeper portfolio documentation belongs to later milestones.
 
+### T-6 — Define listing Prisma data model
+
+State: Todo [ ]
+
+Milestone: Milestone 1 — Listing Data and UI
+
+Goal: Add the database schema needed to store seeded listings for list cards and detail pages.
+
+Spec references:
+
+- `spec/spec.md` sections 5, 7, 8, and 11: listing card and detail behavior use the canonical detailed specs, and the app should work with seeded listing data.
+- `spec/listing-card.spec.md`: card data fields, badges, and fallback-relevant listing attributes.
+- `spec/property-details-page.spec.md`: minimum details page data model, statuses, media, legal, financial, location, and characteristics fields.
+- `spec/plan.md` sections 3, 5, and 6: use PostgreSQL, Prisma, repository boundaries, and Milestone 1 listing data.
+
+In scope:
+
+- Extend `prisma/schema.prisma` with listing-related models/enums needed by Milestone 1.
+- Add a Prisma migration for the listing schema.
+- Keep the schema compatible with later pgvector/semantic search work without implementing embeddings yet.
+
+Out of scope:
+
+- Seed data, pgvector enablement, embeddings, semantic ranking, structured search filters, AI explanations, and UI implementation.
+
+Acceptance checks:
+
+- Prisma validates the schema.
+- The migration can be applied to the local PostgreSQL database.
+- The model can represent the minimum card and detail data required by the canonical specs.
+
+Suggested verification:
+
+- `npx prisma validate`
+- `npx prisma migrate dev`
+- `npm run typecheck`
+
+Implementation notes:
+
+- Prefer explicit enums for stable product states and transaction/property classifications when they are already defined by the specs.
+
+### T-7 — Seed realistic listing records
+
+State: Todo [ ]
+
+Milestone: Milestone 1 — Listing Data and UI
+
+Goal: Populate the local database with enough realistic listings to render list and detail views.
+
+Spec references:
+
+- `spec/spec.md` section 11: the application should work with seeded listing data.
+- `spec/listing-card.spec.md`: seed data should cover required and optional card states.
+- `spec/property-details-page.spec.md`: seed data should cover detail sections, statuses, media, legal data, and fallback cases.
+- `spec/plan.md` sections 3 and 6: Milestone 1 requires a seed script with 30-50 listings.
+
+In scope:
+
+- Add a Prisma seed script with 30-50 listings.
+- Include sale and rent listings, multiple property types, active and inactive statuses, complete and intentionally partial records.
+- Add package scripts or Prisma configuration needed to run the seed consistently.
+
+Out of scope:
+
+- Real scraping, production data import, AI-generated data at runtime, embeddings, and search indexing.
+
+Acceptance checks:
+
+- A fresh local database can be migrated and seeded.
+- Seeded listings cover the visual and fallback cases needed by the listing card and details page tasks.
+
+Suggested verification:
+
+- `npx prisma migrate dev`
+- `npx prisma db seed`
+- `npm run typecheck`
+
+Implementation notes:
+
+- Keep seed content deterministic so demo behavior is repeatable.
+
+### T-8 — Add listing read services
+
+State: Todo [ ]
+
+Milestone: Milestone 1 — Listing Data and UI
+
+Goal: Provide typed server-side read access for listing lists and listing detail records.
+
+Spec references:
+
+- `spec/spec.md` sections 7 and 8: search results use listing card behavior and users can open listing detail pages.
+- `spec/listing-card.spec.md`: list reads must provide the card data model.
+- `spec/property-details-page.spec.md`: detail reads must provide the minimum detail page data model.
+- `spec/plan.md` sections 5 and 6: use repository/service boundaries and keep tRPC orchestration small.
+
+In scope:
+
+- Add repository/service functions for listing cards and listing details.
+- Add tRPC procedures or server-callable API wiring for listing list and detail reads.
+- Handle missing listing IDs with a clear not-found path.
+
+Out of scope:
+
+- Structured filtering, sorting, semantic ranking, generated explanations, comparison, and mutation/admin APIs.
+
+Acceptance checks:
+
+- The app can fetch seeded listings through typed server-side code.
+- Listing detail access returns the selected listing or a not-found result.
+- Procedure logic remains thin and delegates database work to the listing layer.
+
+Suggested verification:
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+
+Implementation notes:
+
+- Shape responses for the UI instead of exposing unnecessary database internals.
+
+### T-9 — Render listing cards from database
+
+State: Todo [ ]
+
+Milestone: Milestone 1 — Listing Data and UI
+
+Goal: Replace the placeholder home page with seeded listing results rendered as spec-aligned cards.
+
+Spec references:
+
+- `spec/spec.md` sections 4 and 7: users see ranked listing results, and listing result card behavior follows the canonical card spec.
+- `spec/listing-card.spec.md`: visual rules, badges, card data, and empty/fallback states.
+- `spec/plan.md` sections 5 and 6: UI renders data while business/data access stays outside components.
+
+In scope:
+
+- Add a reusable listing card component.
+- Render seeded listings from the database on the search/home page.
+- Implement card-level formatting, badges, links to detail pages, and fallback states defined for Milestone 1 data.
+
+Out of scope:
+
+- Search form behavior, structured filters, sorting, result pre-counts, semantic explanations, comparison selection, and map UI.
+
+Acceptance checks:
+
+- Seeded listings appear in the UI.
+- Each card links to its detail page.
+- Cards hide missing optional values without showing misleading placeholders such as zero price-per-square-meter rows.
+
+Suggested verification:
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+- Manual browser check of the listing page.
+
+Implementation notes:
+
+- Keep the page usable before search exists; a simple seeded listing grid/list is enough for this milestone.
+
+### T-10 — Add property detail page route
+
+State: Todo [ ]
+
+Milestone: Milestone 1 — Listing Data and UI
+
+Goal: Add a dynamic listing detail route that renders the full selected property from seeded data.
+
+Spec references:
+
+- `spec/spec.md` sections 4 and 8: users open a listing detail page, and detail behavior follows the canonical detail spec.
+- `spec/property-details-page.spec.md`: page structure, header, gallery, characteristics, description, financial/legal/location data, statuses, actions, and minimum data model.
+- `spec/plan.md` sections 5 and 6: Milestone 1 requires a listing detail page using the property details spec.
+
+In scope:
+
+- Add the dynamic detail page route.
+- Render header, media/gallery area, price, characteristics, description, financial/legal/status information, advertiser/contact actions, location information, and safety notes from seeded data.
+- Show inactive listing statuses clearly.
+
+Out of scope:
+
+- Real contact submission, map integration, full-screen gallery behavior beyond a local UI affordance, AI pros/cons, semantic match explanations, and comparison.
+
+Acceptance checks:
+
+- Opening a card detail link renders the selected seeded listing.
+- Unknown listing IDs return the app's not-found behavior.
+- Detail page sections degrade cleanly when optional data is missing.
+
+Suggested verification:
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+- Manual browser check of at least one active and one inactive listing.
+
+Implementation notes:
+
+- Use static or approximate map/location presentation only; real maps are out of scope for the first version.
+
+### T-11 — Add similar listings on details
+
+State: Todo [ ]
+
+Milestone: Milestone 1 — Listing Data and UI
+
+Goal: Show basic similar listings on the property detail page using the listing card model.
+
+Spec references:
+
+- `spec/spec.md` section 8: detail page behavior follows the canonical property details spec.
+- `spec/property-details-page.spec.md`: similar listings are based on same location, price, area, property type, and transaction type.
+- `spec/listing-card.spec.md`: similar listings use the same model as listing cards.
+- `spec/plan.md` section 6: Milestone 1 detail page should follow the required structure and data model.
+
+In scope:
+
+- Add a simple deterministic similar-listings query for seeded data.
+- Render similar listings on detail pages using the listing card component.
+- Ensure inactive listings can offer similar active listings where available.
+
+Out of scope:
+
+- Semantic recommendations, vector similarity, AI explanations, personalized ranking, and comparison behavior.
+
+Acceptance checks:
+
+- Detail pages show a small set of similar listings when seeded matches exist.
+- Similar listing cards link to their own detail pages.
+- The detail page remains valid when no similar listings are available.
+
+Suggested verification:
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+- Manual browser check of detail pages with and without similar listings.
+
+Implementation notes:
+
+- Keep the recommendation logic simple and local to the repository/service layer so Milestone 3 can replace or augment it later.
+
 ---
 
 ## Decisions
