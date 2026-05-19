@@ -7,3 +7,113 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum ListingStatus {
+  active
+  reserved
+  sold
+  rented
+  expired
+  hidden
+}
+
+enum TransactionType {
+  sale
+  rent
+}
+
+enum PricePeriod {
+  monthly
+  daily
+}
+
+enum LocationPrecision {
+  exact
+  approximate
+  hidden
+}
+
+enum RegistrationStatus {
+  registered
+  not_registered
+  in_progress
+}
+
+// Kept intentionally broad for Milestone 1. More specific taxonomies can be
+// introduced later by migrating existing values.
+enum PropertyType {
+  apartment
+  house
+  commercial
+  land
+  other
+}
+
+model Listing {
+  id String @id @default(cuid())
+
+  status ListingStatus @default(active)
+
+  transactionType TransactionType
+  propertyType    PropertyType
+  propertySubtype String?
+
+  title       String
+  description String?
+
+  // Pricing
+  priceAmount    Int
+  currency       String
+  pricePeriod    PricePeriod?
+  pricePerSqm    Int?
+  isNegotiable   Boolean @default(false)
+
+  // Card-ish attributes
+  area    Int?
+  rooms   String?
+  heating String?
+
+  furnishing          String?
+  parking             String?
+  availability        String?
+  registrationStatus  RegistrationStatus?
+
+  isPromoted Boolean @default(false)
+
+  publishedAt DateTime?
+  updatedAt   DateTime?
+
+  // Location
+  locationPrimary   String
+  locationSecondary String?
+
+  city         String
+  municipality String?
+  neighborhood String?
+  street       String?
+  fullAddress  String?
+
+  latitude         Float?
+  longitude        Float?
+  displayPrecision LocationPrecision @default(approximate)
+
+  photos ListingPhoto[]
+
+  createdAt DateTime @default(now())
+  rowUpdatedAt DateTime @updatedAt
+}
+
+model ListingPhoto {
+  id String @id @default(cuid())
+
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  url   String
+  alt   String?
+  order Int
+
+  createdAt DateTime @default(now())
+
+  @@unique([listingId, order])
+  @@index([listingId])
+}

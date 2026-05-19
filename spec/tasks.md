@@ -26,7 +26,7 @@ Detailed completed task bodies are archived in `spec/tasks.archive.md`.
 
 ### T-6 — Define listing Prisma data model
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 1 — Listing Data and UI
 
