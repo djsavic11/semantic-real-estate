@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 import type { ListingCardDto } from "@/server/services/listingsService";
 
@@ -56,12 +57,13 @@ export function ListingCard({ listing }: { listing: ListingCardDto }) {
     >
       <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-slate-100">
         {listing.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={listing.imageUrl}
             alt={listing.imageAlt ?? "Listing photo"}
-            className="h-full w-full object-cover transition group-hover:scale-[1.02]"
-            loading="lazy"
+            fill
+            className="object-cover transition group-hover:scale-[1.02]"
+            sizes="128px"
+            priority={false}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs text-slate-500">
@@ -113,4 +115,3 @@ export function ListingCard({ listing }: { listing: ListingCardDto }) {
     </Link>
   );
 }
-

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 
 export type ListingGalleryPhoto = {
   url: string;
@@ -52,12 +53,16 @@ export function ListingGallery({
       </div>
 
       <div className="mt-3 overflow-hidden rounded-md bg-slate-100">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={selected?.url ?? thumbnails[0]!.url}
-          alt={selected?.alt ?? "Listing photo"}
-          className="h-[320px] w-full object-cover"
-        />
+        <div className="relative h-[320px] w-full">
+          <Image
+            src={selected?.url ?? thumbnails[0]!.url}
+            alt={selected?.alt ?? "Listing photo"}
+            fill
+            className="object-cover"
+            sizes="(min-width: 768px) 800px, 100vw"
+            priority={false}
+          />
+        </div>
       </div>
 
       <div className="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-7">
@@ -73,8 +78,14 @@ export function ListingGallery({
                 isSelected ? "border-slate-900" : "border-slate-200 hover:border-slate-300"
               ].join(" ")}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo.url} alt={photo.alt ?? "Listing thumbnail"} className="h-full w-full object-cover" />
+              <Image
+                src={photo.url}
+                alt={photo.alt ?? "Listing thumbnail"}
+                fill
+                className="object-cover"
+                sizes="120px"
+                priority={false}
+              />
             </button>
           );
         })}
@@ -82,4 +93,3 @@ export function ListingGallery({
     </div>
   );
 }
-
