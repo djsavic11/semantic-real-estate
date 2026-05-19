@@ -9,7 +9,7 @@ function isoDate(dateString) {
 
 function photoSet(listingId, count) {
   return Array.from({ length: count }, (_, idx) => ({
-    url: `/seed/${listingId}/${idx + 1}.webp`,
+    url: `/seed/${listingId}/${idx + 1}`,
     alt: `Photo ${idx + 1}`,
     order: idx
   }));
@@ -321,4 +321,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-

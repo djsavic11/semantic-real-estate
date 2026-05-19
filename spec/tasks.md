@@ -270,6 +270,42 @@ Implementation notes:
 
 - Keep the recommendation logic simple and local to the repository/service layer so Milestone 3 can replace or augment it later.
 
+### T-12 — Provide seeded listing photos
+
+State: Done [x]
+
+Milestone: Milestone 1 — Listing Data and UI
+
+Goal: Ensure seeded listings render with non-broken photo URLs for both listing cards and the details gallery.
+
+Spec references:
+
+- `spec/spec.md` section 11: the application should work with seeded listing data.
+- `spec/listing-card.spec.md`: cards can render a cover image when available; should not show broken images.
+- `spec/property-details-page.spec.md`: gallery uses ordered images and the first image is the cover; missing images should degrade cleanly.
+- `spec/plan.md` Milestone 1: seeded listings should be demoable.
+
+In scope:
+
+- Add a lightweight, deterministic way to serve sample images for seeded `ListingPhoto.url` values.
+- Update the seed script photo URLs if needed so they match the served sample images.
+
+Out of scope:
+
+- Real photos, external image hosting, AI-generated images at runtime, and full-screen gallery UX.
+
+Acceptance checks:
+
+- Listing cards render a non-broken cover image when `photoCount > 0`.
+- Listing detail gallery renders thumbnails and the selected photo when photos exist.
+
+Suggested verification:
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+- Manual browser check of a listing with photos.
+
 ---
 
 ## Decisions
@@ -284,5 +320,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | D-4 | T-8  | chose to disable `tsc` incremental mode in `npm run typecheck` because the incremental cache could reference missing `.next/types/*` files and break typechecking |
 | D-5 | T-9  | chose to force the home page dynamic (`dynamic = "force-dynamic"`) so it can read from the database at request time without failing during `next build` prerendering |
 | D-6 | T-10 | kept Next.js route `params` typed as `Promise<{ id: string }>` (and awaited it) because `next typegen` in Next 16.2.6 expects async params for App Router page props in this repo |
+| D-7 | T-12 | served seeded listing photos via a deterministic `/seed/[listingId]/[index]` route (SVG placeholder) instead of committing many binary image files, keeping the repo small and the seed repeatable |
 
 <!-- Add new decisions here as work progresses -->
