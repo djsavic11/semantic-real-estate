@@ -167,7 +167,7 @@ Implementation notes:
 
 ### T-5 — Update basic project onboarding
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 0 — Project Bootstrap
 
@@ -210,5 +210,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | ID  | Task | Decision                     |
 | --- | ---- | ---------------------------- |
 | D-1 | T-1  | chose `--webpack` scripts over Turbopack because `next build` with Turbopack fails in this environment (`Operation not permitted` during CSS processing) |
+| D-2 | T-5  | added `GET /api/health` as a convenience wrapper over the tRPC health procedure so humans can verify health from a browser/curl without knowing the tRPC HTTP URL shape |
 
 <!-- Add new decisions here as work progresses -->

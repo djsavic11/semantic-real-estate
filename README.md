@@ -1,64 +1,49 @@
-# Agent Spec Kit - spec system
+# AI Real Estate Semantic Search
 
-Agent Spec Kit is my simplified, minimal take on spec-driven development, built for working with the Codex agent.
-It keeps project intent, implementation planning, task state, and verification in a small set of files the agent can reliably follow.
+Demo-able real estate search app that combines natural-language search, structured filters, semantic retrieval, and AI-generated explanations.
 
----
+Product spec: `spec/spec.md`  
+Build plan: `spec/plan.md`  
+Work queue: `spec/tasks.md`
 
-## What's in this repository
+## Prerequisites
 
-| File        | What it is          | What belongs here                                                |
-| ----------- | ------------------- | ---------------------------------------------------------------- |
-| `AGENTS.md` | Agent entry point   | Working rules, reading policy, decision escalation               |
-| `spec.md`   | Behavior spec       | What the system does: inputs, outputs, rules, validation, errors, runtime constraints |
-| `plan.md`   | Implementation plan | How we build it: phases, sequencing, build constraints, done criteria |
-| `tasks.md`  | Work tracker        | The ordered work queue, current task state, and important implementation decisions |
+- Node.js + npm (see `package.json` engines implied by the project; Node 20+ recommended)
+- Docker Desktop (for local PostgreSQL)
 
----
+## Local Setup
 
-## How to read the spec
+1. Install dependencies:
+   - `npm install`
 
-Start with `spec/spec.md` to understand what the system does. Then read `spec/plan.md` to understand the build approach. Check `spec/tasks.md` to see what's active.
+2. Start PostgreSQL:
+   - `docker compose up -d`
 
-**Scope rules** — each file has a scope rule at the top. If you're unsure where a fact belongs, the scope rule tells you:
+3. Create a local env file:
+   - `cp .env.example .env`
 
-- Behavior and runtime/product constraints belong in `spec/spec.md`
-- Build/process constraints and sequencing belong in `spec/plan.md`
-- Work items belong in `spec/tasks.md`
+4. Generate Prisma client:
+   - `npx prisma generate`
 
-Never duplicate facts across files. One home per fact.
+## Run
 
----
+- Start the dev server:
+  - `npm run dev`
 
-## How to run skills
+- Open the app:
+  - `http://localhost:3000`
 
-Skills are reusable workflows invoked directly in Codex. Type `$` to see available skills, or invoke explicitly:
+## Health Check
 
-| Skill           | When to use                                                      |
-| --------------- | ---------------------------------------------------------------- |
-| `$bootstrap`    | Starting a brand-new project — replaces untouched templates with project-specific spec, plan, and tasks |
-| `$create-tasks` | Generate detailed, scope-controlled tasks from the current spec and plan |
-| `$start-task`   | Pick up the next task, implement it, mark it Done, and commit    |
-| `$run-tasks`    | Keep running Todo tasks one by one until the queue is done or blocked |
-| `$change-scope` | Change existing system behavior through the spec                 |
-| `$add-feature`  | Add a new capability without changing existing behavior          |
-| `$verify-spec`  | Check spec-to-code alignment, find drift, update last-verified   |
+- API health (tRPC-backed convenience route):
+  - `http://localhost:3000/api/health`
 
-Skills read `AGENTS.md` and the relevant spec files before acting. You don't need to paste context in.
+If PostgreSQL is not running or `DATABASE_URL` is not set, the health route should fail (by design).
 
----
+## Deferred Features (not implemented yet)
 
-## Task and Decision IDs
-
-- **T-N** — task IDs (T-1, T-2, ...). Used in commits: `feat(T-3): add rate limiting`
-- **D-N** — decision IDs (D-1, D-2, ...). Used in `spec/tasks.md` for non-obvious trade-offs git messages don't capture.
-
----
-
-## What agents don't do without being asked
-
-- Agents won't change `spec/spec.md` behavior rules without `$change-scope`
-- Agents won't add features without `$add-feature`
-- Agents won't mark tasks Done or commit them unless `$start-task` or `$run-tasks` completes the task successfully
-
-If an agent is uncertain about scope, it asks rather than assumes.
+- Listing schema + seeded data
+- Search UI, filters, sorting, chips
+- Property cards and details page
+- Semantic search with pgvector
+- AI explanations and comparison
