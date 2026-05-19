@@ -38,3 +38,4 @@ Continue the current Doing task, or pick, implement, finish, and commit the next
 - Do not mark the task Done or commit if tests are failing
 - Do not modify spec.md or plan.md during implementation — raise changes through `$change-scope` or `$add-feature`
 - Commit messages must reference the task ID: `feat(T-N): <description>`
+- Preserve checkbox-style state markers when changing state: `State: Todo [ ]`, `State: Doing [~]`, `State: Blocked [!]`, `State: Done [x]`

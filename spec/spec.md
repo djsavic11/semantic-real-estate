@@ -1,5 +1,3 @@
-# spec.md
-
 # AI Real Estate Semantic Search — Specification
 
 last-verified: not yet verified

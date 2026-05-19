@@ -16,6 +16,7 @@ Use this skill when the user asks to create, regenerate, expand, split, or impro
    - If any task is **Doing**, stop and ask whether to preserve it unchanged before editing the queue.
    - If tasks are **Done**, preserve their IDs and state unless the user explicitly asks for a new queue.
    - If tasks are **Blocked**, preserve the blocker note unless the user explicitly resolves it.
+   - Treat the text state after `State:` as authoritative even when an optional checkbox marker follows it.
 3. Identify the task source:
    - Use `spec/plan.md` milestones, phases, sequencing, build constraints, done criteria, and out-of-scope items as the primary source for task order.
    - Use `spec/spec.md` behavior, validation, error handling, configuration, runtime constraints, success criteria, and non-goals to define task acceptance details.
@@ -29,7 +30,7 @@ Use this skill when the user asks to create, regenerate, expand, split, or impro
 5. Draft or update tasks:
    - Assign sequential T-N IDs after the highest existing T-N.
    - Keep existing T-N IDs stable for already-created tasks unless the user explicitly asks to regenerate them.
-   - Set new task state to **Todo**.
+   - Set new task state to `State: Todo [ ]`.
    - Keep each task small enough for one `$start-task` invocation.
    - Order tasks so the app can remain runnable after each milestone when possible.
 6. Write the updated task queue to `spec/tasks.md`.
@@ -44,7 +45,7 @@ Prefer task entries with these fields when the current `tasks.md` format allows 
 ```markdown
 ### T-N — Short imperative title
 
-State: Todo
+State: Todo [ ]
 
 Milestone: <milestone or phase from plan.md>
 
@@ -69,6 +70,15 @@ Suggested verification:
 Implementation notes:
 - <only non-binding hints that speed implementation; no new behavior rules>
 ```
+
+Use checkbox-style state markers consistently:
+
+- `State: Todo [ ]`
+- `State: Doing [~]`
+- `State: Blocked [!]`
+- `State: Done [x]`
+
+Keep the textual state immediately after `State:` so `$start-task`, `$run-tasks`, and humans can still read the queue reliably.
 
 If the existing `tasks.md` is a compact table and the user did not ask to reformat it, keep the table and put essential detail in the Notes column. If detail would become unreadable in a table, ask before converting the task list to expanded sections.
 

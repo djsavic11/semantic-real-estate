@@ -45,3 +45,4 @@ Run the task queue end-to-end while preserving the same safeguards as `$start-ta
 - Do not mark a task Done without passing tests.
 - Do not batch multiple task implementations into one commit; create one commit per task.
 - Do not run full `$verify-spec` after every task if later Todo tasks intentionally remain; reserve full verification for the end of the queue.
+- Preserve checkbox-style state markers when changing state: `State: Todo [ ]`, `State: Doing [~]`, `State: Blocked [!]`, `State: Done [x]`
