@@ -107,7 +107,7 @@ Implementation notes:
 
 ### T-8 — Add listing read services
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 1 — Listing Data and UI
 
@@ -281,5 +281,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | D-1 | T-1  | chose `--webpack` scripts over Turbopack because `next build` with Turbopack fails in this environment (`Operation not permitted` during CSS processing) |
 | D-2 | T-5  | added `GET /api/health` as a convenience wrapper over the tRPC health procedure so humans can verify health from a browser/curl without knowing the tRPC HTTP URL shape |
 | D-3 | T-7  | chose an ESM seed script (`prisma/seed.mjs`) wired via `package.json` so seeding runs with plain Node and passes the repo's ESLint rules without adding ts-node/tsx |
+| D-4 | T-8  | chose to disable `tsc` incremental mode in `npm run typecheck` because the incremental cache could reference missing `.next/types/*` files and break typechecking |
 
 <!-- Add new decisions here as work progresses -->
