@@ -8,7 +8,7 @@ function isoDate(dateString) {
 }
 
 function photoSet(listingId, count) {
-  const poolSize = 12;
+  const poolSize = 18;
 
   function hashString(input) {
     let hash = 0;
@@ -25,7 +25,7 @@ function photoSet(listingId, count) {
   return Array.from({ length: count }, (_, idx) => {
     const imageIdx = pickImageIndex(`${listingId}:${idx}`);
     const file = String(imageIdx).padStart(2, "0");
-	return {
+    return {
       url: `/seed-real/seed-${file}.png`,
       alt: `Photo ${idx + 1}`,
       order: idx
@@ -286,7 +286,7 @@ async function main() {
     })
   ];
 
-  // Expand to 36 listings with deterministic variants.
+  // Expand to ~160 listings with deterministic variants.
   const base = listings.slice();
   const cities = [
     { city: "Novi Sad", secondary: "Novi Sad" },
@@ -295,7 +295,7 @@ async function main() {
   const transactionTypes = ["sale", "rent"];
   const propertyTypes = ["apartment", "house", "office", "land", "garageParking"];
 
-  for (let i = 10; i <= 36; i += 1) {
+  for (let i = 10; i <= 160; i += 1) {
     const id = `property_${String(i).padStart(3, "0")}`;
     const cityInfo = cities[i % cities.length];
     const transactionType = transactionTypes[i % transactionTypes.length];

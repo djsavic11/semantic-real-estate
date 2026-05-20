@@ -618,7 +618,7 @@ Suggested verification:
 
 ### T-21 — Expand seed data to 100–200 listings + extend seed image pool (budget-safe)
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 1/2 support — Demo data quality
 
@@ -667,5 +667,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | D-8 | T-13 | committed a small pool (12) of AI-generated photos under `public/seed-real/` and mapped seeded listings to them deterministically, trading per-listing uniqueness for repo size and repeatability |
 | D-9 | T-11 | implemented similar-listings ranking in the service layer (deterministic sort by neighborhood match, then price/area deltas) to keep Prisma queries simple and easy to replace with vector similarity later |
 | D-10 | T-14 | kept legacy `parking`, `availability`, `heating`, and `furnishing` columns (adding new structured columns alongside) to avoid destructive migrations while still enabling Milestone 2 filter querying |
+| D-11 | T-21 | generated additional `public/seed-real/` images as local deterministic variants (crop/flip) to avoid extra AI image generation cost while still increasing visual variety |
 
 <!-- Add new decisions here as work progresses -->
