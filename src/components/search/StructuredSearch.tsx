@@ -256,6 +256,8 @@ export function StructuredSearch({
   const input = useMemo(() => buildSearchInput(state), [state]);
   const debounceRef = useRef<number | null>(null);
   const lastPreCountRequestId = useRef(0);
+  const lastSearchRequestId = useRef(0);
+  const initialSortHandledRef = useRef(false);
 
   useEffect(() => {
     window.clearTimeout(debounceRef.current ?? undefined);
@@ -454,17 +456,33 @@ export function StructuredSearch({
   }, [state]);
 
   async function runSearch() {
+    const requestId = (lastSearchRequestId.current += 1);
     setResultsPending(true);
     try {
       const next = await trpcQuery<ListingCardDto[]>("listings.search", input);
-      setResults(next);
-      setError(null);
+      if (requestId === lastSearchRequestId.current) {
+        setResults(next);
+        setError(null);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      if (requestId === lastSearchRequestId.current) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
     } finally {
-      setResultsPending(false);
+      if (requestId === lastSearchRequestId.current) setResultsPending(false);
     }
   }
+
+  useEffect(() => {
+    if (!initialSortHandledRef.current) {
+      initialSortHandledRef.current = true;
+      return;
+    }
+
+    void runSearch();
+    // Only react to sort changes; other filters still require explicit search click.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.sortBy]);
 
   return (
     <div className="space-y-6">
