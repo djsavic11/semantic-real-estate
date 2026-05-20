@@ -220,11 +220,9 @@ export function StructuredSearch({
       <section className="rounded-lg border border-slate-200 bg-white p-4">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="text-balance text-2xl font-semibold tracking-tight">
-              AI Real Estate Semantic Search
-            </h1>
+            <h1 className="text-balance text-2xl font-semibold tracking-tight">Real Estate Search</h1>
             <p className="mt-2 text-sm text-slate-600">
-              Structured search (Milestone 2). Results update only when you click search.
+              Structured filters (Milestone 2). Semantic search and AI explanations arrive later.
             </p>
           </div>
 
@@ -427,4 +425,3 @@ export function StructuredSearch({
     </div>
   );
 }
-
