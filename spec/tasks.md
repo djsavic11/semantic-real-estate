@@ -468,7 +468,7 @@ Suggested verification:
 
 ### T-17 — Add advanced filters + chips + reset
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 2 — Structured Search
 
