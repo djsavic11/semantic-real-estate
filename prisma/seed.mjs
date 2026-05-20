@@ -75,9 +75,6 @@ function listing(input) {
     registrationStatus: input.registrationStatus ?? null,
 
     advertiserType: input.advertiserType ?? null,
-    hasVideo: Boolean(input.hasVideo),
-    hasVirtualTour: Boolean(input.hasVirtualTour),
-    hasFloorPlan: Boolean(input.hasFloorPlan),
 
     isPromoted: Boolean(input.isPromoted),
 
@@ -121,8 +118,6 @@ async function main() {
       registrationStatus: "registered",
       isPromoted: true,
       advertiserType: "agency",
-      hasVideo: true,
-      hasFloorPlan: true,
       publishedAt: "2026-05-01",
       updatedAt: "2026-05-10",
       locationPrimary: "Bulevar Evrope",
@@ -232,7 +227,6 @@ async function main() {
       furnishing: "empty",
       registrationStatus: "not_registered",
       advertiserType: "investor",
-      hasVirtualTour: true,
       locationPrimary: "Zemun",
       locationSecondary: "Belgrade",
       city: "Belgrade",
@@ -271,7 +265,6 @@ async function main() {
       locationSecondary: "Belgrade",
       city: "Belgrade",
       advertiserType: "agency",
-      hasVideo: true,
       photoCount: 2
     }),
     listing({
@@ -338,9 +331,6 @@ async function main() {
           transactionType === "rent" && i % 9 === 0 ? "2026-06-01" : null,
         registrationStatus: isSale ? (i % 3 === 0 ? "registered" : "unknown") : null,
         advertiserType: i % 3 === 0 ? "agency" : i % 3 === 1 ? "owner" : "investor",
-        hasVideo: i % 10 === 0,
-        hasVirtualTour: i % 11 === 0,
-        hasFloorPlan: i % 8 === 0,
         isPromoted: i % 9 === 0,
         publishedAt: "2026-03-15",
         updatedAt: "2026-04-20",

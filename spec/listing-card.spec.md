@@ -129,7 +129,6 @@ Agency · Registered
 | --------------- | ----------------------------------------------------- |
 | `Good location` | When the listing has promotional or algorithmic status |
 | `Premium`       | When the listing is sponsored                         |
-| `Video`         | When the listing has a video                          |
 | `New`           | When it was recently published                        |
 | `Registered`    | When the legal status is confirmed                    |
 

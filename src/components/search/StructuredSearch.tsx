@@ -32,9 +32,6 @@ type SearchFormState = {
   availabilityDate: string;
   advertiserType: Array<"agency" | "owner" | "investor">;
   mediaHasPhotos: boolean | null;
-  mediaHasVideo: boolean | null;
-  mediaHasVirtualTour: boolean | null;
-  mediaHasFloorPlan: boolean | null;
 };
 
 function parseIntOrUndefined(value: string) {
@@ -111,9 +108,6 @@ function buildSearchInput(state: SearchFormState) {
 
   const media: Record<string, boolean | undefined> = {};
   if (typeof state.mediaHasPhotos === "boolean") media.hasPhotos = state.mediaHasPhotos;
-  if (typeof state.mediaHasVideo === "boolean") media.hasVideo = state.mediaHasVideo;
-  if (typeof state.mediaHasVirtualTour === "boolean") media.hasVirtualTour = state.mediaHasVirtualTour;
-  if (typeof state.mediaHasFloorPlan === "boolean") media.hasFloorPlan = state.mediaHasFloorPlan;
   if (Object.keys(media).length) {
     base.media = media;
   }
@@ -232,9 +226,6 @@ export function StructuredSearch({
     availabilityDate: "",
     advertiserType: [],
     mediaHasPhotos: null,
-    mediaHasVideo: null,
-    mediaHasVirtualTour: null,
-    mediaHasFloorPlan: null
   };
 
   const [state, setState] = useState<SearchFormState>({
@@ -246,6 +237,7 @@ export function StructuredSearch({
   const [results, setResults] = useState<ListingCardDto[]>(initialResults);
   const [resultsPending, setResultsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const input = useMemo(() => buildSearchInput(state), [state]);
   const debounceRef = useRef<number | null>(null);
@@ -432,11 +424,6 @@ export function StructuredSearch({
 
     const mediaParts: string[] = [];
     if (typeof state.mediaHasPhotos === "boolean") mediaParts.push(state.mediaHasPhotos ? "Photos" : "No photos");
-    if (typeof state.mediaHasVideo === "boolean") mediaParts.push(state.mediaHasVideo ? "Video" : "No video");
-    if (typeof state.mediaHasVirtualTour === "boolean")
-      mediaParts.push(state.mediaHasVirtualTour ? "Virtual tour" : "No virtual tour");
-    if (typeof state.mediaHasFloorPlan === "boolean")
-      mediaParts.push(state.mediaHasFloorPlan ? "Floor plan" : "No floor plan");
     if (mediaParts.length) {
       items.push({
         key: "media",
@@ -445,9 +432,6 @@ export function StructuredSearch({
           setState((prev) => ({
             ...prev,
             mediaHasPhotos: null,
-            mediaHasVideo: null,
-            mediaHasVirtualTour: null,
-            mediaHasFloorPlan: null
           }))
       });
     }
@@ -704,290 +688,248 @@ export function StructuredSearch({
               })}
             </div>
           </div>
+        </div>
 
-          <Field label="Registration status">
-            <select
-              className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-              value={state.registrationStatus}
-              onChange={(event) =>
-                setState((prev) => ({
-                  ...prev,
-                  registrationStatus: event.target.value as SearchFormState["registrationStatus"]
-                }))
-              }
-            >
-              <option value="">Any</option>
-              <option value="registered">Registered</option>
-              <option value="notRegistered">Not registered</option>
-              <option value="inProcess">Registration in progress</option>
-              <option value="unknown">Unknown</option>
-            </select>
-          </Field>
+        <div className="mt-4 flex items-center justify-between gap-4 rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
+          <div className="text-sm font-medium text-slate-700">Advanced filters</div>
+          <button
+            type="button"
+            onClick={() => setShowAdvanced((prev) => !prev)}
+            className="text-sm text-slate-700 underline-offset-2 hover:text-slate-900 hover:underline"
+          >
+            {showAdvanced ? "Hide" : "Show"}
+          </button>
+        </div>
 
-          <Field label="Furnishing">
-            <select
-              className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-              value={state.furnishing}
-              onChange={(event) =>
-                setState((prev) => ({
-                  ...prev,
-                  furnishing: event.target.value as SearchFormState["furnishing"]
-                }))
-              }
-            >
-              <option value="">Any</option>
-              <option value="empty">Empty</option>
-              <option value="semiFurnished">Semi-furnished</option>
-              <option value="furnished">Furnished</option>
-              <option value="unknown">Unknown</option>
-            </select>
-          </Field>
-
-          <div className="md:col-span-2">
-            <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Heating</div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {heatingOptions.map((option) => {
-                const selected = state.heating.includes(option.value);
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() =>
-                      setState((prev) => ({
-                        ...prev,
-                        heating: selected
-                          ? prev.heating.filter((item) => item !== option.value)
-                          : [...prev.heating, option.value]
-                      }))
-                    }
-                    className={[
-                      "rounded-full border px-3 py-1 text-sm transition",
-                      selected
-                        ? "border-slate-900 bg-slate-900 text-white"
-                        : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
-                    ].join(" ")}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-4">
-            <Field label="Parking">
+        {showAdvanced ? (
+          <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <Field label="Registration status">
               <select
                 className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-                value={state.parkingHasParking === null ? "" : state.parkingHasParking ? "yes" : "no"}
+                value={state.registrationStatus}
                 onChange={(event) =>
                   setState((prev) => ({
                     ...prev,
-                    parkingHasParking:
-                      event.target.value === "" ? null : event.target.value === "yes"
+                    registrationStatus: event.target.value as SearchFormState["registrationStatus"]
                   }))
                 }
               >
                 <option value="">Any</option>
-                <option value="yes">Has parking</option>
-                <option value="no">No parking</option>
-              </select>
-            </Field>
-
-            <Field label="Garage">
-              <select
-                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-                value={state.parkingHasGarage === null ? "" : state.parkingHasGarage ? "yes" : "no"}
-                onChange={(event) =>
-                  setState((prev) => ({
-                    ...prev,
-                    parkingHasGarage: event.target.value === "" ? null : event.target.value === "yes"
-                  }))
-                }
-              >
-                <option value="">Any</option>
-                <option value="yes">Has garage</option>
-                <option value="no">No garage</option>
-              </select>
-            </Field>
-
-            <Field label="Included">
-              <select
-                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-                value={
-                  state.parkingIncludedInPrice === null
-                    ? ""
-                    : state.parkingIncludedInPrice
-                      ? "yes"
-                      : "no"
-                }
-                onChange={(event) =>
-                  setState((prev) => ({
-                    ...prev,
-                    parkingIncludedInPrice:
-                      event.target.value === "" ? null : event.target.value === "yes"
-                  }))
-                }
-              >
-                <option value="">Any</option>
-                <option value="yes">Included</option>
-                <option value="no">Not included</option>
-              </select>
-            </Field>
-
-            <Field label="Price max">
-              <input
-                inputMode="numeric"
-                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-                value={state.parkingPriceMax}
-                onChange={(event) => setState((prev) => ({ ...prev, parkingPriceMax: event.target.value }))}
-                placeholder="≤"
-              />
-            </Field>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2">
-            <Field label="Availability">
-              <select
-                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-                value={state.availabilityStatus}
-                onChange={(event) =>
-                  setState((prev) => ({
-                    ...prev,
-                    availabilityStatus: event.target.value as SearchFormState["availabilityStatus"]
-                  }))
-                }
-              >
-                <option value="">Any</option>
-                <option value="availableNow">Available</option>
-                <option value="availableFromDate">Available from date</option>
+                <option value="registered">Registered</option>
+                <option value="notRegistered">Not registered</option>
+                <option value="inProcess">Registration in progress</option>
                 <option value="unknown">Unknown</option>
               </select>
             </Field>
 
-            <Field label="Available from (date)">
-              <input
-                type="date"
+            <Field label="Furnishing">
+              <select
                 className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-                value={state.availabilityDate}
-                onChange={(event) => setState((prev) => ({ ...prev, availabilityDate: event.target.value }))}
-              />
+                value={state.furnishing}
+                onChange={(event) =>
+                  setState((prev) => ({
+                    ...prev,
+                    furnishing: event.target.value as SearchFormState["furnishing"]
+                  }))
+                }
+              >
+                <option value="">Any</option>
+                <option value="empty">Empty</option>
+                <option value="semiFurnished">Semi-furnished</option>
+                <option value="furnished">Furnished</option>
+                <option value="unknown">Unknown</option>
+              </select>
             </Field>
-          </div>
 
-          <div className="md:col-span-2">
-            <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Advertiser</div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {(["agency", "owner", "investor"] as const).map((value) => {
-                const selected = state.advertiserType.includes(value);
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() =>
+            <div className="md:col-span-2">
+              <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Heating</div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {heatingOptions.map((option) => {
+                  const selected = state.heating.includes(option.value);
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() =>
+                        setState((prev) => ({
+                          ...prev,
+                          heating: selected
+                            ? prev.heating.filter((item) => item !== option.value)
+                            : [...prev.heating, option.value]
+                        }))
+                      }
+                      className={[
+                        "rounded-full border px-3 py-1 text-sm transition",
+                        selected
+                          ? "border-slate-900 bg-slate-900 text-white"
+                          : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
+                      ].join(" ")}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-4">
+              <Field label="Parking">
+                <select
+                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
+                  value={state.parkingHasParking === null ? "" : state.parkingHasParking ? "yes" : "no"}
+                  onChange={(event) =>
+                    setState((prev) => ({
+                      ...prev,
+                      parkingHasParking:
+                        event.target.value === "" ? null : event.target.value === "yes"
+                    }))
+                  }
+                >
+                  <option value="">Any</option>
+                  <option value="yes">Has parking</option>
+                  <option value="no">No parking</option>
+                </select>
+              </Field>
+
+              <Field label="Garage">
+                <select
+                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
+                  value={state.parkingHasGarage === null ? "" : state.parkingHasGarage ? "yes" : "no"}
+                  onChange={(event) =>
+                    setState((prev) => ({
+                      ...prev,
+                      parkingHasGarage: event.target.value === "" ? null : event.target.value === "yes"
+                    }))
+                  }
+                >
+                  <option value="">Any</option>
+                  <option value="yes">Has garage</option>
+                  <option value="no">No garage</option>
+                </select>
+              </Field>
+
+              <Field label="Included">
+                <select
+                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
+                  value={
+                    state.parkingIncludedInPrice === null
+                      ? ""
+                      : state.parkingIncludedInPrice
+                        ? "yes"
+                        : "no"
+                  }
+                  onChange={(event) =>
+                    setState((prev) => ({
+                      ...prev,
+                      parkingIncludedInPrice:
+                        event.target.value === "" ? null : event.target.value === "yes"
+                    }))
+                  }
+                >
+                  <option value="">Any</option>
+                  <option value="yes">Included</option>
+                  <option value="no">Not included</option>
+                </select>
+              </Field>
+
+              <Field label="Price max">
+                <input
+                  inputMode="numeric"
+                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
+                  value={state.parkingPriceMax}
+                  onChange={(event) => setState((prev) => ({ ...prev, parkingPriceMax: event.target.value }))}
+                  placeholder="≤"
+                />
+              </Field>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2">
+              <Field label="Availability">
+                <select
+                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
+                  value={state.availabilityStatus}
+                  onChange={(event) =>
+                    setState((prev) => ({
+                      ...prev,
+                      availabilityStatus: event.target.value as SearchFormState["availabilityStatus"]
+                    }))
+                  }
+                >
+                  <option value="">Any</option>
+                  <option value="availableNow">Available</option>
+                  <option value="availableFromDate">Available from date</option>
+                  <option value="unknown">Unknown</option>
+                </select>
+              </Field>
+
+              <Field label="Available from (date)">
+                <input
+                  type="date"
+                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
+                  value={state.availabilityDate}
+                  onChange={(event) => setState((prev) => ({ ...prev, availabilityDate: event.target.value }))}
+                />
+              </Field>
+            </div>
+
+            <div className="md:col-span-2">
+              <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Advertiser</div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(["agency", "owner", "investor"] as const).map((value) => {
+                  const selected = state.advertiserType.includes(value);
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() =>
+                        setState((prev) => ({
+                          ...prev,
+                          advertiserType: selected
+                            ? prev.advertiserType.filter((item) => item !== value)
+                            : [...prev.advertiserType, value]
+                        }))
+                      }
+                      className={[
+                        "rounded-full border px-3 py-1 text-sm transition",
+                        selected
+                          ? "border-slate-900 bg-slate-900 text-white"
+                          : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
+                      ].join(" ")}
+                    >
+                      {value === "agency" ? "Agency" : value === "owner" ? "Owner" : "Investor"}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="md:col-span-2">
+              <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Media</div>
+              <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field label="Photos">
+                  <select
+                    className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
+                    value={state.mediaHasPhotos === null ? "" : state.mediaHasPhotos ? "yes" : "no"}
+                    onChange={(event) =>
                       setState((prev) => ({
                         ...prev,
-                        advertiserType: selected
-                          ? prev.advertiserType.filter((item) => item !== value)
-                          : [...prev.advertiserType, value]
+                        mediaHasPhotos:
+                          event.target.value === "" ? null : event.target.value === "yes"
                       }))
                     }
-                    className={[
-                      "rounded-full border px-3 py-1 text-sm transition",
-                      selected
-                        ? "border-slate-900 bg-slate-900 text-white"
-                        : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
-                    ].join(" ")}
                   >
-                    {value === "agency" ? "Agency" : value === "owner" ? "Owner" : "Investor"}
-                  </button>
-                );
-              })}
+                    <option value="">Any</option>
+                    <option value="yes">Has photos</option>
+                    <option value="no">No photos</option>
+                  </select>
+                </Field>
+              </div>
+              <div className="mt-2 text-xs text-slate-500">
+                Tip: “Has photos” will filter out listings without images; some seeded listings intentionally have none.
+              </div>
             </div>
           </div>
-
-          <div className="md:col-span-2">
-            <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Media</div>
-            <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Photos">
-                <select
-                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-                  value={state.mediaHasPhotos === null ? "" : state.mediaHasPhotos ? "yes" : "no"}
-                  onChange={(event) =>
-                    setState((prev) => ({
-                      ...prev,
-                      mediaHasPhotos:
-                        event.target.value === "" ? null : event.target.value === "yes"
-                    }))
-                  }
-                >
-                  <option value="">Any</option>
-                  <option value="yes">Has photos</option>
-                  <option value="no">No photos</option>
-                </select>
-              </Field>
-
-              <Field label="Video">
-                <select
-                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-                  value={state.mediaHasVideo === null ? "" : state.mediaHasVideo ? "yes" : "no"}
-                  onChange={(event) =>
-                    setState((prev) => ({
-                      ...prev,
-                      mediaHasVideo: event.target.value === "" ? null : event.target.value === "yes"
-                    }))
-                  }
-                >
-                  <option value="">Any</option>
-                  <option value="yes">Has video</option>
-                  <option value="no">No video</option>
-                </select>
-              </Field>
-
-              <Field label="Virtual tour">
-                <select
-                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-                  value={
-                    state.mediaHasVirtualTour === null ? "" : state.mediaHasVirtualTour ? "yes" : "no"
-                  }
-                  onChange={(event) =>
-                    setState((prev) => ({
-                      ...prev,
-                      mediaHasVirtualTour:
-                        event.target.value === "" ? null : event.target.value === "yes"
-                    }))
-                  }
-                >
-                  <option value="">Any</option>
-                  <option value="yes">Has virtual tour</option>
-                  <option value="no">No virtual tour</option>
-                </select>
-              </Field>
-
-              <Field label="Floor plan">
-                <select
-                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
-                  value={
-                    state.mediaHasFloorPlan === null ? "" : state.mediaHasFloorPlan ? "yes" : "no"
-                  }
-                  onChange={(event) =>
-                    setState((prev) => ({
-                      ...prev,
-                      mediaHasFloorPlan:
-                        event.target.value === "" ? null : event.target.value === "yes"
-                    }))
-                  }
-                >
-                  <option value="">Any</option>
-                  <option value="yes">Has floor plan</option>
-                  <option value="no">No floor plan</option>
-                </select>
-              </Field>
-            </div>
-            <div className="mt-2 text-xs text-slate-500">
-              Tip: “Has photos” will filter out listings without images; some seeded listings intentionally have none.
-            </div>
-          </div>
-        </div>
+        ) : null}
       </section>
 
       <section className="grid grid-cols-1 gap-4">

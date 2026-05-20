@@ -267,9 +267,6 @@ Labels:
 | Field            | Type    | Description               |
 | ---------------- | ------: | ------------------------- |
 | `hasPhotos`      | boolean | Listing has photos        |
-| `hasVideo`       | boolean | Listing has video         |
-| `hasVirtualTour` | boolean | Listing has a virtual tour |
-| `hasFloorPlan`   | boolean | Listing has a floor plan  |
 
 ---
 

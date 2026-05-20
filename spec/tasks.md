@@ -538,6 +538,47 @@ Suggested verification:
 - `npm run build`
 - Manual browser check: change sort and observe ordering changes.
 
+### T-19 — Add basic/advanced toggle and remove video/tour/floor-plan filters
+
+State: Done [x]
+
+Milestone: Milestone 2 — Structured Search
+
+Goal: Keep the search UI scannable by showing basic filters by default, and remove video / virtual tour / floor plan filtering from both UI and data model.
+
+Spec references:
+
+- `spec/search-filtering.spec.md` “Behavior”: filters update pre-count; results update on search click.
+- `spec/search-filtering.spec.md` “Media filters”: keep only `hasPhotos` for now.
+- `spec/listing-card.spec.md` “Badges”: remove the video badge while video metadata is out of scope.
+
+In scope:
+
+- Add a basic/advanced UI toggle; advanced section hidden by default.
+- Remove `hasVideo`, `hasVirtualTour`, and `hasFloorPlan` from Prisma schema, seed data, and structured search input handling.
+- Keep `hasPhotos` media filtering.
+
+Out of scope:
+
+- Distance search, semantic ranking, and AI explanations.
+
+Acceptance checks:
+
+- Advanced filters are hidden by default and can be toggled open/closed.
+- Video/virtual tour/floor plan do not appear in UI, seed data, or database schema.
+
+Suggested verification:
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+- `npx prisma migrate dev`
+- `npx prisma db seed`
+
+Notes:
+
+- `prisma migrate dev` cannot run non-interactively when data-loss prompts are required; this task uses `prisma migrate deploy` to apply the drop-column migration after generating it locally.
+
 ---
 
 ## Decisions

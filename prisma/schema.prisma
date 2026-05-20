@@ -121,9 +121,6 @@ model Listing {
 
   // Advertiser / media
   advertiserType AdvertiserType?
-  hasVideo       Boolean @default(false)
-  hasVirtualTour Boolean @default(false)
-  hasFloorPlan   Boolean @default(false)
 
   isPromoted Boolean @default(false)
 

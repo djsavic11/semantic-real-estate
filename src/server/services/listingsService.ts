@@ -176,9 +176,6 @@ export const listingsSearchInputSchema = z
     media: z
       .object({
         hasPhotos: z.boolean().optional(),
-        hasVideo: z.boolean().optional(),
-        hasVirtualTour: z.boolean().optional(),
-        hasFloorPlan: z.boolean().optional()
       })
       .optional(),
     sortBy: sortBySchema.optional(),
@@ -306,9 +303,6 @@ function buildListingWhere(input: z.infer<typeof listingsSearchInputSchema>): Pr
   if (input.advertiserType?.length) and.push({ advertiserType: { in: input.advertiserType } });
 
   if (input.media) {
-    if (typeof input.media.hasVideo === "boolean") and.push({ hasVideo: input.media.hasVideo });
-    if (typeof input.media.hasVirtualTour === "boolean") and.push({ hasVirtualTour: input.media.hasVirtualTour });
-    if (typeof input.media.hasFloorPlan === "boolean") and.push({ hasFloorPlan: input.media.hasFloorPlan });
     if (typeof input.media.hasPhotos === "boolean")
       and.push(input.media.hasPhotos ? { photos: { some: {} } } : { photos: { none: {} } });
   }
