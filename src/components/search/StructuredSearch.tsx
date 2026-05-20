@@ -477,42 +477,16 @@ export function StructuredSearch({
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="w-full sm:w-56">
-              <Field label="Sort">
-                <select
-                  className={selectClassName}
-                  value={state.sortBy}
-                  onChange={(event) =>
-                    setState((prev) => ({
-                      ...prev,
-                      sortBy: event.target.value as SortBy
-                    }))
-                  }
-                >
-                  <option value="recommended">Recommended</option>
-                  <option value="newest">Newest</option>
-                  <option value="priceAsc">Price: Low to high</option>
-                  <option value="priceDesc">Price: High to low</option>
-                  <option value="areaAsc">Area: Small to large</option>
-                  <option value="areaDesc">Area: Large to small</option>
-                  <option value="pricePerSqmAsc">€/m²: Low to high</option>
-                  <option value="pricePerSqmDesc">€/m²: High to low</option>
-                </select>
-              </Field>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => void runSearch()}
-                className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-70"
-                disabled={resultsPending}
-              >
-                {preCountPending ? "Updating…" : `Show ${preCount.toLocaleString("en-US")} listings`}
-              </button>
-              <div className="text-sm text-slate-600">{results.length} shown</div>
-            </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void runSearch()}
+              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-70"
+              disabled={resultsPending}
+            >
+              {preCountPending ? "Updating…" : `Show ${preCount.toLocaleString("en-US")} listings`}
+            </button>
+            <div className="text-sm text-slate-600">{results.length} shown</div>
           </div>
         </div>
 
@@ -975,6 +949,33 @@ export function StructuredSearch({
             </div>
           </div>
         ) : null}
+      </section>
+
+      <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="w-full sm:w-56">
+          <Field label="Sort">
+            <select
+              className={selectClassName}
+              value={state.sortBy}
+              onChange={(event) =>
+                setState((prev) => ({
+                  ...prev,
+                  sortBy: event.target.value as SortBy
+                }))
+              }
+            >
+              <option value="recommended">Recommended</option>
+              <option value="newest">Newest</option>
+              <option value="priceAsc">Price: Low to high</option>
+              <option value="priceDesc">Price: High to low</option>
+              <option value="areaAsc">Area: Small to large</option>
+              <option value="areaDesc">Area: Large to small</option>
+              <option value="pricePerSqmAsc">€/m²: Low to high</option>
+              <option value="pricePerSqmDesc">€/m²: High to low</option>
+            </select>
+          </Field>
+        </div>
+        <div className="text-sm text-slate-600">{results.length} shown</div>
       </section>
 
       <section className="grid grid-cols-1 gap-4">
