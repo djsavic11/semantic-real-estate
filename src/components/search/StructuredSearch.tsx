@@ -9,7 +9,7 @@ type TransactionType = "sale" | "rent";
 type PropertyType = "apartment" | "house" | "office" | "land" | "garageParking";
 
 const selectClassName =
-  "w-full appearance-none rounded-md border border-slate-200 bg-white bg-[length:1.25rem_1.25rem] bg-[position:right_1rem_center] bg-no-repeat py-2 pl-3 pr-12 text-sm shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200 [background-image:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%20fill%3D%27none%27%3E%3Cpath%20d%3D%27M6%208l4%204%204-4%27%20stroke%3D%27%2364748b%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E\")]";
+  "w-full appearance-none rounded-md border border-slate-200 bg-white bg-[length:0.4em_0.4em,0.4em_0.4em,2.5em_2.5em] bg-[position:calc(100%-1rem)_50%,calc(100%-0.75rem)_50%,100%_0] bg-no-repeat py-2 pl-3 pr-12 text-sm shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200 [background-image:linear-gradient(45deg,transparent_50%,rgb(100_116_139)_50%),linear-gradient(135deg,rgb(100_116_139)_50%,transparent_50%),linear-gradient(to_right,transparent,transparent)]";
 
 type SearchFormState = {
   transactionType: TransactionType;
