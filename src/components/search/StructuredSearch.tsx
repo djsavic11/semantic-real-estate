@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactElement, ReactNode } from "react";
-import { Children, isValidElement, useEffect, useMemo, useRef, useState } from "react";
+import type { SelectHTMLAttributes } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ListingCard } from "@/components/listings/ListingCard";
 import type { ListingCardDto } from "@/server/services/listingsService";
@@ -9,8 +9,8 @@ import type { ListingCardDto } from "@/server/services/listingsService";
 type TransactionType = "sale" | "rent";
 type PropertyType = "apartment" | "house" | "office" | "land" | "garageParking";
 
-const selectButtonClassName =
-  "w-full rounded-md border border-slate-200 bg-white py-2 pl-3 pr-12 text-left text-sm shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-70";
+const selectClassName =
+  "w-full appearance-none rounded-md border border-slate-200 bg-white py-2 pl-3 pr-12 text-sm shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200";
 
 function ChevronDownIcon({ className }: { className?: string }) {
   return (
@@ -29,251 +29,19 @@ function ChevronDownIcon({ className }: { className?: string }) {
   );
 }
 
-function CheckIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className ?? "h-4 w-4"}
-    >
-      <path
-        fillRule="evenodd"
-        d="M16.704 5.293a1 1 0 0 1 0 1.414l-7.3 7.3a1 1 0 0 1-1.414 0l-3.6-3.6a1 1 0 1 1 1.414-1.414l2.893 2.893 6.593-6.593a1 1 0 0 1 1.414 0Z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
-}
-
-type ParsedSelectOption = {
-  value: string;
-  label: string;
-  disabled?: boolean;
-};
-
-function parseSelectOptions(children: ReactNode): ParsedSelectOption[] {
-  const result: ParsedSelectOption[] = [];
-
-  for (const child of Children.toArray(children)) {
-    if (!isValidElement(child)) continue;
-    if (child.type === "option") {
-      const optionEl = child as ReactElement<{
-        value?: unknown;
-        disabled?: boolean;
-        children?: ReactNode;
-      }>;
-      const value = String(optionEl.props.value ?? "");
-      const label =
-        typeof optionEl.props.children === "string" || typeof optionEl.props.children === "number"
-          ? String(optionEl.props.children)
-          : value;
-      result.push({ value, label, disabled: Boolean(optionEl.props.disabled) });
-      continue;
-    }
-
-    if (child.type === "optgroup") {
-      const optgroupEl = child as ReactElement<{ children?: ReactNode }>;
-      const nested = parseSelectOptions(optgroupEl.props.children as ReactNode);
-      result.push(...nested);
-    }
-  }
-
-  return result;
-}
-
-function Select<TValue extends string>({
-  value,
-  onValueChange,
-  children,
+function Select({
   className,
-  disabled
-}: {
-  value: TValue;
-  onValueChange: (next: TValue) => void;
-  children: ReactNode;
-  className?: string;
-  disabled?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState<number>(-1);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-
-  const options = useMemo(() => parseSelectOptions(children), [children]);
-
-  const selectedIndex = useMemo(() => options.findIndex((opt) => opt.value === value), [options, value]);
-
-  const selectedLabel = useMemo(() => {
-    const selected = options.find((opt) => opt.value === value);
-    if (selected) return selected.label;
-    const fallback = options[0];
-    return fallback ? fallback.label : "";
-  }, [options, value]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node | null;
-      const container = containerRef.current;
-      if (!container || !target) return;
-      if (!container.contains(target)) setOpen(false);
-    };
-
-    document.addEventListener("pointerdown", onPointerDown, { capture: true });
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown, { capture: true });
-    };
-  }, [open]);
-
-  const initialActiveIndex = selectedIndex >= 0 ? selectedIndex : 0;
-
-  function selectByIndex(index: number) {
-    const opt = options[index];
-    if (!opt || opt.disabled) return;
-    onValueChange(opt.value as TValue);
-    setOpen(false);
-  }
-
-  function moveActive(delta: number) {
-    if (!options.length) return;
-    let next = activeIndex;
-    for (let i = 0; i < options.length; i += 1) {
-      next = (next + delta + options.length) % options.length;
-      if (!options[next]?.disabled) break;
-    }
-    setActiveIndex(next);
-  }
-
-  function openMenu() {
-    if (disabled) return;
-    setOpen(true);
-    setActiveIndex(initialActiveIndex);
-    requestAnimationFrame(() => {
-      menuRef.current?.focus();
-    });
-  }
-
+  children,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <div ref={containerRef} className="relative">
-      <button
-        type="button"
-        className={[selectButtonClassName, className].filter(Boolean).join(" ")}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        disabled={disabled}
-        onClick={() => {
-          setOpen((prev) => {
-            const next = !prev;
-            if (next) {
-              setActiveIndex(initialActiveIndex);
-              requestAnimationFrame(() => {
-                menuRef.current?.focus();
-              });
-            }
-            return next;
-          });
-        }}
-        onKeyDown={(event) => {
-          if (disabled) return;
-          if (event.key === "ArrowDown" && !open) {
-            event.preventDefault();
-            openMenu();
-            return;
-          }
-          if (event.key === "ArrowUp" && !open) {
-            event.preventDefault();
-            openMenu();
-            return;
-          }
-          if (open && event.key === "ArrowDown") {
-            event.preventDefault();
-            moveActive(1);
-          }
-          if (open && event.key === "ArrowUp") {
-            event.preventDefault();
-            moveActive(-1);
-          }
-          if (open && (event.key === "Enter" || event.key === " ")) {
-            event.preventDefault();
-            if (activeIndex >= 0) selectByIndex(activeIndex);
-          }
-          if (open && event.key === "Escape") {
-            event.preventDefault();
-            setOpen(false);
-          }
-        }}
-      >
-        <span className="block truncate">{selectedLabel}</span>
-        <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500">
-          <ChevronDownIcon />
-        </span>
-      </button>
-
-      {open ? (
-        <div
-          role="listbox"
-          tabIndex={-1}
-          ref={menuRef}
-          className="absolute left-0 top-full z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border border-slate-200 bg-white py-1 text-sm shadow-lg focus:outline-none"
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.preventDefault();
-              setOpen(false);
-              return;
-            }
-            if (event.key === "ArrowDown") {
-              event.preventDefault();
-              moveActive(1);
-              return;
-            }
-            if (event.key === "ArrowUp") {
-              event.preventDefault();
-              moveActive(-1);
-              return;
-            }
-            if (event.key === "Home") {
-              event.preventDefault();
-              setActiveIndex(0);
-              return;
-            }
-            if (event.key === "End") {
-              event.preventDefault();
-              setActiveIndex(options.length - 1);
-              return;
-            }
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              if (activeIndex >= 0) selectByIndex(activeIndex);
-            }
-          }}
-        >
-          {options.map((opt, index) => {
-            const active = index === activeIndex;
-            const selected = opt.value === value;
-            return (
-              <button
-                key={`${opt.value}-${index}`}
-                type="button"
-                role="option"
-                aria-selected={selected}
-                disabled={opt.disabled}
-                className={[
-                  "flex w-full items-center justify-between gap-3 px-3 py-2 text-left",
-                  opt.disabled ? "cursor-not-allowed opacity-50" : "hover:bg-slate-50",
-                  active ? "bg-slate-100" : ""
-                ].join(" ")}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => selectByIndex(index)}
-              >
-                <span className="truncate">{opt.label}</span>
-                {selected ? <CheckIcon className="h-4 w-4 text-slate-900" /> : <span className="h-4 w-4" />}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
+    <div className="relative">
+      <select className={[selectClassName, className].filter(Boolean).join(" ")} {...props}>
+        {children}
+      </select>
+      <div className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500">
+        <ChevronDownIcon />
+      </div>
     </div>
   );
 }
@@ -813,10 +581,10 @@ export function StructuredSearch({
           <Field label="Property type">
             <Select
               value={state.propertyType}
-              onValueChange={(next) =>
+              onChange={(event) =>
                 setState((prev) => ({
                   ...prev,
-                  propertyType: next as PropertyType
+                  propertyType: event.target.value as PropertyType
                 }))
               }
             >
@@ -831,10 +599,10 @@ export function StructuredSearch({
           <Field label="City">
             <Select
               value={state.city}
-              onValueChange={(next) =>
+              onChange={(event) =>
                 setState((prev) => ({
                   ...prev,
-                  city: next as SearchFormState["city"]
+                  city: event.target.value as SearchFormState["city"]
                 }))
               }
             >
@@ -897,10 +665,10 @@ export function StructuredSearch({
               <Field label="Rent period">
                 <Select
                   value={state.rentPeriod}
-                  onValueChange={(next) =>
+                  onChange={(event) =>
                     setState((prev) => ({
                       ...prev,
-                      rentPeriod: next as SearchFormState["rentPeriod"]
+                      rentPeriod: event.target.value as SearchFormState["rentPeriod"]
                     }))
                   }
                 >
@@ -978,10 +746,10 @@ export function StructuredSearch({
             <Field label="Registration status">
               <Select
                 value={state.registrationStatus}
-                onValueChange={(next) =>
+                onChange={(event) =>
                   setState((prev) => ({
                     ...prev,
-                    registrationStatus: next as SearchFormState["registrationStatus"]
+                    registrationStatus: event.target.value as SearchFormState["registrationStatus"]
                   }))
                 }
               >
@@ -996,10 +764,10 @@ export function StructuredSearch({
             <Field label="Furnishing">
               <Select
                 value={state.furnishing}
-                onValueChange={(next) =>
+                onChange={(event) =>
                   setState((prev) => ({
                     ...prev,
-                    furnishing: next as SearchFormState["furnishing"]
+                    furnishing: event.target.value as SearchFormState["furnishing"]
                   }))
                 }
               >
@@ -1046,10 +814,11 @@ export function StructuredSearch({
               <Field label="Parking">
                 <Select
                   value={state.parkingHasParking === null ? "" : state.parkingHasParking ? "yes" : "no"}
-                  onValueChange={(next) =>
+                  onChange={(event) =>
                     setState((prev) => ({
                       ...prev,
-                      parkingHasParking: next === "" ? null : next === "yes"
+                      parkingHasParking:
+                        event.target.value === "" ? null : event.target.value === "yes"
                     }))
                   }
                 >
@@ -1062,10 +831,10 @@ export function StructuredSearch({
               <Field label="Garage">
                 <Select
                   value={state.parkingHasGarage === null ? "" : state.parkingHasGarage ? "yes" : "no"}
-                  onValueChange={(next) =>
+                  onChange={(event) =>
                     setState((prev) => ({
                       ...prev,
-                      parkingHasGarage: next === "" ? null : next === "yes"
+                      parkingHasGarage: event.target.value === "" ? null : event.target.value === "yes"
                     }))
                   }
                 >
@@ -1084,10 +853,11 @@ export function StructuredSearch({
                         ? "yes"
                         : "no"
                   }
-                  onValueChange={(next) =>
+                  onChange={(event) =>
                     setState((prev) => ({
                       ...prev,
-                      parkingIncludedInPrice: next === "" ? null : next === "yes"
+                      parkingIncludedInPrice:
+                        event.target.value === "" ? null : event.target.value === "yes"
                     }))
                   }
                 >
@@ -1112,10 +882,10 @@ export function StructuredSearch({
               <Field label="Availability">
                 <Select
                   value={state.availabilityStatus}
-                  onValueChange={(next) =>
+                  onChange={(event) =>
                     setState((prev) => ({
                       ...prev,
-                      availabilityStatus: next as SearchFormState["availabilityStatus"]
+                      availabilityStatus: event.target.value as SearchFormState["availabilityStatus"]
                     }))
                   }
                 >
@@ -1173,10 +943,11 @@ export function StructuredSearch({
                 <Field label="Photos">
                   <Select
                     value={state.mediaHasPhotos === null ? "" : state.mediaHasPhotos ? "yes" : "no"}
-                    onValueChange={(next) =>
+                    onChange={(event) =>
                       setState((prev) => ({
                         ...prev,
-                        mediaHasPhotos: next === "" ? null : next === "yes"
+                        mediaHasPhotos:
+                          event.target.value === "" ? null : event.target.value === "yes"
                       }))
                     }
                   >
