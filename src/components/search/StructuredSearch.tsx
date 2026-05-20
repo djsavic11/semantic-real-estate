@@ -1,5 +1,6 @@
 "use client";
 
+import type { SelectHTMLAttributes } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ListingCard } from "@/components/listings/ListingCard";
@@ -9,7 +10,41 @@ type TransactionType = "sale" | "rent";
 type PropertyType = "apartment" | "house" | "office" | "land" | "garageParking";
 
 const selectClassName =
-  "w-full rounded-md border border-slate-200 bg-white pl-3 pr-10 py-2 text-sm";
+  "w-full appearance-none rounded-md border border-slate-200 bg-white py-2 pl-3 pr-12 text-sm shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200";
+
+function ChevronDownIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className ?? "h-5 w-5"}
+    >
+      <path
+        fillRule="evenodd"
+        d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 10.94l3.71-3.71a.75.75 0 1 1 1.06 1.06l-4.24 4.24a.75.75 0 0 1-1.06 0L5.21 8.29a.75.75 0 0 1 .02-1.08Z"
+        clipRule="evenodd"
+      />
+    </svg>
+  );
+}
+
+function Select({
+  className,
+  children,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="relative">
+      <select className={[selectClassName, className].filter(Boolean).join(" ")} {...props}>
+        {children}
+      </select>
+      <div className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500">
+        <ChevronDownIcon />
+      </div>
+    </div>
+  );
+}
 
 type SearchFormState = {
   transactionType: TransactionType;
@@ -544,8 +579,7 @@ export function StructuredSearch({
           />
 
           <Field label="Property type">
-            <select
-              className={selectClassName}
+            <Select
               value={state.propertyType}
               onChange={(event) =>
                 setState((prev) => ({
@@ -559,12 +593,11 @@ export function StructuredSearch({
               <option value="office">Commercial</option>
               <option value="land">Land</option>
               <option value="garageParking">Garages / parking</option>
-            </select>
+            </Select>
           </Field>
 
           <Field label="City">
-            <select
-              className={selectClassName}
+            <Select
               value={state.city}
               onChange={(event) =>
                 setState((prev) => ({
@@ -576,7 +609,7 @@ export function StructuredSearch({
               <option value="">Any</option>
               <option value="Novi Sad">Novi Sad</option>
               <option value="Belgrade">Belgrade</option>
-            </select>
+            </Select>
           </Field>
 
           <Field label="Neighborhood (optional)">
@@ -630,14 +663,18 @@ export function StructuredSearch({
                 />
               </Field>
               <Field label="Rent period">
-                <select
-                  className={selectClassName}
+                <Select
                   value={state.rentPeriod}
-                  onChange={(event) => setState((prev) => ({ ...prev, rentPeriod: event.target.value as SearchFormState["rentPeriod"] }))}
+                  onChange={(event) =>
+                    setState((prev) => ({
+                      ...prev,
+                      rentPeriod: event.target.value as SearchFormState["rentPeriod"]
+                    }))
+                  }
                 >
                   <option value="monthly">Monthly</option>
                   <option value="daily">Daily rental</option>
-                </select>
+                </Select>
               </Field>
             </div>
           )}
@@ -707,8 +744,7 @@ export function StructuredSearch({
         {showAdvanced ? (
           <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
             <Field label="Registration status">
-              <select
-                className={selectClassName}
+              <Select
                 value={state.registrationStatus}
                 onChange={(event) =>
                   setState((prev) => ({
@@ -722,12 +758,11 @@ export function StructuredSearch({
                 <option value="notRegistered">Not registered</option>
                 <option value="inProcess">Registration in progress</option>
                 <option value="unknown">Unknown</option>
-              </select>
+              </Select>
             </Field>
 
             <Field label="Furnishing">
-              <select
-                className={selectClassName}
+              <Select
                 value={state.furnishing}
                 onChange={(event) =>
                   setState((prev) => ({
@@ -741,7 +776,7 @@ export function StructuredSearch({
                 <option value="semiFurnished">Semi-furnished</option>
                 <option value="furnished">Furnished</option>
                 <option value="unknown">Unknown</option>
-              </select>
+              </Select>
             </Field>
 
             <div className="md:col-span-2">
@@ -777,8 +812,7 @@ export function StructuredSearch({
 
             <div className="grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-4">
               <Field label="Parking">
-                <select
-                  className={selectClassName}
+                <Select
                   value={state.parkingHasParking === null ? "" : state.parkingHasParking ? "yes" : "no"}
                   onChange={(event) =>
                     setState((prev) => ({
@@ -791,12 +825,11 @@ export function StructuredSearch({
                   <option value="">Any</option>
                   <option value="yes">Has parking</option>
                   <option value="no">No parking</option>
-                </select>
+                </Select>
               </Field>
 
               <Field label="Garage">
-                <select
-                  className={selectClassName}
+                <Select
                   value={state.parkingHasGarage === null ? "" : state.parkingHasGarage ? "yes" : "no"}
                   onChange={(event) =>
                     setState((prev) => ({
@@ -808,12 +841,11 @@ export function StructuredSearch({
                   <option value="">Any</option>
                   <option value="yes">Has garage</option>
                   <option value="no">No garage</option>
-                </select>
+                </Select>
               </Field>
 
               <Field label="Included">
-                <select
-                  className={selectClassName}
+                <Select
                   value={
                     state.parkingIncludedInPrice === null
                       ? ""
@@ -832,7 +864,7 @@ export function StructuredSearch({
                   <option value="">Any</option>
                   <option value="yes">Included</option>
                   <option value="no">Not included</option>
-                </select>
+                </Select>
               </Field>
 
               <Field label="Price max">
@@ -848,8 +880,7 @@ export function StructuredSearch({
 
             <div className="grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2">
               <Field label="Availability">
-                <select
-                  className={selectClassName}
+                <Select
                   value={state.availabilityStatus}
                   onChange={(event) =>
                     setState((prev) => ({
@@ -862,7 +893,7 @@ export function StructuredSearch({
                   <option value="availableNow">Available</option>
                   <option value="availableFromDate">Available from date</option>
                   <option value="unknown">Unknown</option>
-                </select>
+                </Select>
               </Field>
 
               <Field label="Available from (date)">
@@ -906,17 +937,16 @@ export function StructuredSearch({
               </div>
             </div>
 
-              <div className="md:col-span-2">
-                <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Media</div>
-                <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <Field label="Photos">
-                    <select
-                      className={selectClassName}
-                      value={state.mediaHasPhotos === null ? "" : state.mediaHasPhotos ? "yes" : "no"}
-                      onChange={(event) =>
-                        setState((prev) => ({
-                          ...prev,
-                          mediaHasPhotos:
+            <div className="md:col-span-2">
+              <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Media</div>
+              <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field label="Photos">
+                  <Select
+                    value={state.mediaHasPhotos === null ? "" : state.mediaHasPhotos ? "yes" : "no"}
+                    onChange={(event) =>
+                      setState((prev) => ({
+                        ...prev,
+                        mediaHasPhotos:
                           event.target.value === "" ? null : event.target.value === "yes"
                       }))
                     }
@@ -924,7 +954,7 @@ export function StructuredSearch({
                     <option value="">Any</option>
                     <option value="yes">Has photos</option>
                     <option value="no">No photos</option>
-                  </select>
+                  </Select>
                 </Field>
               </div>
               <div className="mt-2 text-xs text-slate-500">
