@@ -36,6 +36,7 @@ enum RegistrationStatus {
   registered
   not_registered
   in_progress
+  unknown
 }
 
 // Kept intentionally broad for Milestone 1. More specific taxonomies can be
@@ -43,9 +44,40 @@ enum RegistrationStatus {
 enum PropertyType {
   apartment
   house
+  office
+  garageParking
   commercial
   land
   other
+}
+
+enum FurnishingType {
+  empty
+  semiFurnished
+  furnished
+  unknown
+}
+
+enum AvailabilityStatus {
+  availableNow
+  availableFromDate
+  unknown
+}
+
+enum AdvertiserType {
+  agency
+  owner
+  investor
+}
+
+enum HeatingType {
+  central
+  gas
+  electric
+  floor
+  district
+  other
+  unknown
 }
 
 model Listing {
@@ -72,10 +104,26 @@ model Listing {
   rooms   String?
   heating String?
 
-  furnishing          String?
-  parking             String?
-  availability        String?
-  registrationStatus  RegistrationStatus?
+  furnishing String?
+  parking    String?
+  availability String?
+
+  availabilityStatus AvailabilityStatus?
+  availabilityDate   DateTime?
+
+  // Parking / garage
+  hasParking      Boolean @default(false)
+  hasGarage       Boolean @default(false)
+  parkingIncluded Boolean @default(false)
+  parkingPrice    Int?
+
+  registrationStatus RegistrationStatus?
+
+  // Advertiser / media
+  advertiserType AdvertiserType?
+  hasVideo       Boolean @default(false)
+  hasVirtualTour Boolean @default(false)
+  hasFloorPlan   Boolean @default(false)
 
   isPromoted Boolean @default(false)
 

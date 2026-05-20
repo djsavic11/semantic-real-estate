@@ -343,6 +343,201 @@ Notes:
 
 - `npx prisma db seed` fails if PostgreSQL isn't running locally (`localhost:5432`).
 
+### T-14 — Align listing schema with structured filters
+
+State: Done [x]
+
+Milestone: Milestone 2 — Structured Search
+
+Goal: Extend the listing data model and seed data so Milestone 2 filters can be represented and queried.
+
+Spec references:
+
+- `spec/spec.md` section 6: structured filters narrow results alongside semantic search.
+- `spec/search-filtering.spec.md`: filter fields and supported values.
+- `spec/plan.md` Milestone 2: implement filters and database queries before semantic search.
+
+In scope:
+
+- Update `prisma/schema.prisma` to support Milestone 2 filter fields (sale/rent price ranges, rooms, furnishing, heating, registration, basic media flags, advertiser type, basic parking booleans/pricing, etc.).
+- Align enum taxonomies where needed to match `spec/search-filtering.spec.md` (e.g. property types and registration status naming), while keeping Milestone 1 UI functioning.
+- Update `prisma/seed.mjs` so seeded listings populate the new fields deterministically.
+- Add and apply a Prisma migration for the schema changes.
+
+Out of scope:
+
+- Semantic search fields (pgvector/embeddings), AI explanations, comparison, authentication, scraping, and map/travel-time distance search.
+
+Acceptance checks:
+
+- Prisma schema validates and migrations apply cleanly.
+- Seed runs deterministically and produces non-empty values for the new filter fields.
+
+Suggested verification:
+
+- `npx prisma validate`
+- `npx prisma migrate dev`
+- `npx prisma db seed`
+- `npm run typecheck`
+
+Implementation notes:
+
+- Keep distance-search (`distanceSearch.*`) out of the database for Milestone 2; it requires external routing data and is deferred.
+
+### T-15 — Add structured search + pre-count API
+
+State: Todo [ ]
+
+Milestone: Milestone 2 — Structured Search
+
+Goal: Provide typed server-side querying for filtered listing results and a fast pre-count for the “Show N listings” button.
+
+Spec references:
+
+- `spec/spec.md` sections 6 and 11: filters constrain candidates and must work on seeded data.
+- `spec/search-filtering.spec.md` section “Search results pre-count”: count updates on filter changes, results update on search click.
+- `spec/search-filtering.spec.md` section “Results sorting”: supported sort keys.
+- `spec/plan.md` sections 5 and 6: keep tRPC thin and use service/repository layers.
+
+In scope:
+
+- Define a Zod input schema for Milestone 2 filters + sorting (transaction type, property type, location basics, price/rent, area, rooms, and other supported fields that exist in the schema).
+- Add repository functions for:
+  - `count` given filters (pre-count)
+  - `search` given filters + sorting + pagination limit
+- Add service functions that shape results into the existing listing-card DTO model.
+- Add tRPC procedures (e.g. `listings.search` and `listings.preCount`) that orchestrate validation and call the service layer.
+
+Out of scope:
+
+- Natural-language search, vector similarity, AI ranking, “recommended” semantic scoring, and distance search routing.
+
+Acceptance checks:
+
+- Pre-count returns a number consistent with the filtered search results.
+- Sorting keys from the spec are accepted and deterministically applied.
+- Unknown listing IDs / invalid inputs return validated errors, not server crashes.
+
+Suggested verification:
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+
+Implementation notes:
+
+- For Milestone 2, treat `sortBy: recommended` as a deterministic non-semantic fallback (e.g. promoted-first + newest) until Milestone 3 replaces it with semantic ranking.
+
+### T-16 — Build the structured search UI shell
+
+State: Todo [ ]
+
+Milestone: Milestone 2 — Structured Search
+
+Goal: Add a search form that updates the pre-count on filter changes and executes a search only when the user clicks the search button.
+
+Spec references:
+
+- `spec/search-filtering.spec.md` section “Search results pre-count”: count refresh behavior and search button label.
+- `spec/search-filtering.spec.md`: transaction type, property type, and basic filters.
+- `spec/spec.md` section 4: search page primary flow.
+
+In scope:
+
+- Add UI for transaction type selection and property type selection.
+- Add a minimal location selector compatible with seeded data (start with city + optional neighborhood).
+- Add price/rent, area, and rooms filters.
+- Show the live pre-count label (e.g. “Show N listings”) and keep the results list unchanged until search is executed.
+- Render search results using the existing listing card component.
+
+Out of scope:
+
+- Persisting filter state to the URL, map UI, distance search, and AI explanations.
+
+Acceptance checks:
+
+- Changing any filter updates the pre-count without re-querying the full results list.
+- Clicking the search button updates the results list to match the current filters.
+
+Suggested verification:
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+- Manual browser check: change filters, observe pre-count, click search, observe results change.
+
+### T-17 — Add advanced filters + chips + reset
+
+State: Todo [ ]
+
+Milestone: Milestone 2 — Structured Search
+
+Goal: Implement the remaining Milestone 2 filters and the UX affordances for active filters and removing/resetting them.
+
+Spec references:
+
+- `spec/search-filtering.spec.md` “Behavior”: active filter chips, individual removal, reset all.
+- `spec/search-filtering.spec.md`: furnishing, heating, parking/garage, availability, advertiser, media flags, registration status, and other listed filters.
+
+In scope:
+
+- Add UI controls for the remaining filter fields supported by the schema.
+- Show active filters as chips.
+- Allow removing a filter via its chip.
+- Add “Reset all” behavior.
+- Ensure chips reflect the form state both before and after search execution.
+
+Out of scope:
+
+- Distance search routing/travel time and semantic “recommended” ranking.
+
+Acceptance checks:
+
+- Chips accurately summarize active filters.
+- Removing a chip clears the underlying filter and updates the pre-count.
+- Reset all clears filters to defaults and updates pre-count.
+
+Suggested verification:
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+- Manual browser check: apply multiple filters, remove one, reset all.
+
+### T-18 — Add sorting controls and behavior
+
+State: Todo [ ]
+
+Milestone: Milestone 2 — Structured Search
+
+Goal: Allow the user to change result ordering using the sort keys defined in the filtering spec.
+
+Spec references:
+
+- `spec/search-filtering.spec.md` section “Results sorting”: sort key list and default.
+
+In scope:
+
+- Add a sort selector (default `recommended`).
+- Apply sorting to the displayed results via the search API.
+- Ensure sorting changes update the result ordering without breaking the pre-count behavior.
+
+Out of scope:
+
+- Semantic “recommended” ranking, vector similarity, and AI explanations.
+
+Acceptance checks:
+
+- Changing sort order changes result ordering deterministically.
+- All spec-defined sort keys are accepted by the UI and API.
+
+Suggested verification:
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+- Manual browser check: change sort and observe ordering changes.
+
 ---
 
 ## Decisions
@@ -360,5 +555,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | D-7 | T-12 | served seeded listing photos via a deterministic `/seed/[listingId]/[index]` route (SVG placeholder) instead of committing many binary image files, keeping the repo small and the seed repeatable |
 | D-8 | T-13 | committed a small pool (12) of AI-generated photos under `public/seed-real/` and mapped seeded listings to them deterministically, trading per-listing uniqueness for repo size and repeatability |
 | D-9 | T-11 | implemented similar-listings ranking in the service layer (deterministic sort by neighborhood match, then price/area deltas) to keep Prisma queries simple and easy to replace with vector similarity later |
+| D-10 | T-14 | kept legacy `parking`, `availability`, `heating`, and `furnishing` columns (adding new structured columns alongside) to avoid destructive migrations while still enabling Milestone 2 filter querying |
 
 <!-- Add new decisions here as work progresses -->

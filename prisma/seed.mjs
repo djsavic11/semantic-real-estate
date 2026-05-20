@@ -25,7 +25,7 @@ function photoSet(listingId, count) {
   return Array.from({ length: count }, (_, idx) => {
     const imageIdx = pickImageIndex(`${listingId}:${idx}`);
     const file = String(imageIdx).padStart(2, "0");
-    return {
+	return {
       url: `/seed-real/seed-${file}.png`,
       alt: `Photo ${idx + 1}`,
       order: idx
@@ -64,9 +64,20 @@ function listing(input) {
     rooms: input.rooms ?? null,
     heating: input.heating ?? null,
     furnishing: input.furnishing ?? null,
-    parking: input.parking ?? null,
-    availability: input.availability ?? null,
+    availabilityStatus: input.availabilityStatus ?? null,
+    availabilityDate: input.availabilityDate ? isoDate(input.availabilityDate) : null,
+
+    hasParking: Boolean(input.hasParking),
+    hasGarage: Boolean(input.hasGarage),
+    parkingIncluded: Boolean(input.parkingIncluded),
+    parkingPrice: input.parkingPrice ?? null,
+
     registrationStatus: input.registrationStatus ?? null,
+
+    advertiserType: input.advertiserType ?? null,
+    hasVideo: Boolean(input.hasVideo),
+    hasVirtualTour: Boolean(input.hasVirtualTour),
+    hasFloorPlan: Boolean(input.hasFloorPlan),
 
     isPromoted: Boolean(input.isPromoted),
 
@@ -106,9 +117,12 @@ async function main() {
       area: 70,
       rooms: "3.0",
       heating: "gas",
-      furnishing: "semi-furnished",
+      furnishing: "semiFurnished",
       registrationStatus: "registered",
       isPromoted: true,
+      advertiserType: "agency",
+      hasVideo: true,
+      hasFloorPlan: true,
       publishedAt: "2026-05-01",
       updatedAt: "2026-05-10",
       locationPrimary: "Bulevar Evrope",
@@ -120,6 +134,8 @@ async function main() {
       latitude: 45.2671,
       longitude: 19.8335,
       displayPrecision: "approximate",
+      hasGarage: true,
+      parkingIncluded: true,
       photoCount: 4
     }),
     listing({
@@ -134,11 +150,13 @@ async function main() {
       heating: "central",
       furnishing: "furnished",
       registrationStatus: "in_progress",
+      advertiserType: "owner",
       publishedAt: "2026-04-11",
       locationPrimary: "Liman",
       locationSecondary: "Novi Sad",
       city: "Novi Sad",
       neighborhood: "Liman",
+      hasParking: true,
       photoCount: 2
     }),
     listing({
@@ -152,8 +170,9 @@ async function main() {
       rooms: "5",
       heating: "gas",
       furnishing: "empty",
-      parking: "garage",
+      hasGarage: true,
       registrationStatus: "registered",
+      advertiserType: "owner",
       locationPrimary: "Veternik",
       locationSecondary: "Novi Sad area",
       city: "Novi Sad",
@@ -173,12 +192,13 @@ async function main() {
       rooms: "2.5",
       heating: "central",
       furnishing: "furnished",
-      parking: "public parking",
-      availability: "available immediately",
+      hasParking: true,
+      availabilityStatus: "availableNow",
       locationPrimary: "Vracar",
       locationSecondary: "Belgrade",
       city: "Belgrade",
       neighborhood: "Vracar",
+      advertiserType: "agency",
       photoCount: 3
     }),
     listing({
@@ -191,10 +211,12 @@ async function main() {
       pricePeriod: "monthly",
       rooms: "2.0",
       furnishing: "furnished",
-      availability: "from 2026-06-01",
+      availabilityStatus: "availableFromDate",
+      availabilityDate: "2026-06-01",
       locationPrimary: "Dorcol",
       locationSecondary: "Belgrade",
       city: "Belgrade",
+      advertiserType: "agency",
       photoCount: 0 // no images fallback
     }),
     listing({
@@ -206,12 +228,17 @@ async function main() {
       priceAmount: 245000,
       area: 82,
       rooms: "3.5",
-      heating: "underfloor",
+      heating: "floor",
       furnishing: "empty",
       registrationStatus: "not_registered",
+      advertiserType: "investor",
+      hasVirtualTour: true,
       locationPrimary: "Zemun",
       locationSecondary: "Belgrade",
       city: "Belgrade",
+      hasGarage: true,
+      hasParking: true,
+      parkingPrice: 15000,
       photoCount: 4
     }),
     // Mixed property types and statuses
@@ -226,13 +253,14 @@ async function main() {
       locationPrimary: "Outskirts",
       locationSecondary: "Novi Sad",
       city: "Novi Sad",
+      advertiserType: "owner",
       photoCount: 1
     }),
     listing({
       id: "property_008",
       status: "expired",
       transactionType: "rent",
-      propertyType: "commercial",
+      propertyType: "office",
       title: "Office space, city center",
       priceAmount: 2400,
       pricePeriod: "monthly",
@@ -242,13 +270,15 @@ async function main() {
       locationPrimary: "City Center",
       locationSecondary: "Belgrade",
       city: "Belgrade",
+      advertiserType: "agency",
+      hasVideo: true,
       photoCount: 2
     }),
     listing({
       id: "property_009",
       status: "hidden",
       transactionType: "sale",
-      propertyType: "other",
+      propertyType: "house",
       title: "Renovation project, countryside",
       priceAmount: 32000,
       area: 90,
@@ -258,6 +288,7 @@ async function main() {
       locationPrimary: "Countryside",
       locationSecondary: "Vojvodina",
       city: "Novi Sad",
+      advertiserType: "owner",
       photoCount: 0
     })
   ];
@@ -269,7 +300,7 @@ async function main() {
     { city: "Belgrade", secondary: "Belgrade" }
   ];
   const transactionTypes = ["sale", "rent"];
-  const propertyTypes = ["apartment", "house", "commercial", "land", "other"];
+  const propertyTypes = ["apartment", "house", "office", "land", "garageParking"];
 
   for (let i = 10; i <= 36; i += 1) {
     const id = `property_${String(i).padStart(3, "0")}`;
@@ -297,10 +328,19 @@ async function main() {
         heating: i % 5 === 0 ? null : "central",
         furnishing:
           transactionType === "rent" ? (i % 3 === 0 ? "furnished" : "empty") : null,
-        parking: i % 4 === 0 ? "garage" : null,
-        availability:
-          transactionType === "rent" ? (i % 7 === 0 ? "available immediately" : null) : null,
-        registrationStatus: isSale ? (i % 3 === 0 ? "registered" : null) : null,
+        hasGarage: i % 4 === 0,
+        hasParking: i % 4 === 0 ? true : i % 6 === 0,
+        parkingIncluded: i % 12 === 0,
+        parkingPrice: i % 14 === 0 ? 12000 + i * 100 : null,
+        availabilityStatus:
+          transactionType === "rent" ? (i % 7 === 0 ? "availableNow" : null) : null,
+        availabilityDate:
+          transactionType === "rent" && i % 9 === 0 ? "2026-06-01" : null,
+        registrationStatus: isSale ? (i % 3 === 0 ? "registered" : "unknown") : null,
+        advertiserType: i % 3 === 0 ? "agency" : i % 3 === 1 ? "owner" : "investor",
+        hasVideo: i % 10 === 0,
+        hasVirtualTour: i % 11 === 0,
+        hasFloorPlan: i % 8 === 0,
         isPromoted: i % 9 === 0,
         publishedAt: "2026-03-15",
         updatedAt: "2026-04-20",

@@ -20,6 +20,12 @@ export type ListingCardDbRow = {
   furnishing: string | null;
   parking: string | null;
   availability: string | null;
+  availabilityStatus: string | null;
+  availabilityDate: Date | null;
+  hasParking: boolean;
+  hasGarage: boolean;
+  parkingIncluded: boolean;
+  parkingPrice: number | null;
   isPromoted: boolean;
   createdAt: Date;
   updatedAt: Date | null;
@@ -50,6 +56,12 @@ export async function findListingCards(prisma: PrismaClient, limit: number) {
       furnishing: true,
       parking: true,
       availability: true,
+      availabilityStatus: true,
+      availabilityDate: true,
+      hasParking: true,
+      hasGarage: true,
+      parkingIncluded: true,
+      parkingPrice: true,
       isPromoted: true,
       createdAt: true,
       updatedAt: true,
@@ -131,6 +143,12 @@ export async function findSimilarListingCardCandidates(
       furnishing: true,
       parking: true,
       availability: true,
+      availabilityStatus: true,
+      availabilityDate: true,
+      hasParking: true,
+      hasGarage: true,
+      parkingIncluded: true,
+      parkingPrice: true,
       isPromoted: true,
       createdAt: true,
       updatedAt: true,

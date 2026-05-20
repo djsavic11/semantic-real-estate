@@ -47,6 +47,27 @@ export type ListingCardDto = {
   updatedAt: Date | null;
 };
 
+function formatParkingLabel(row: { hasParking: boolean; hasGarage: boolean; parking?: string | null }) {
+  if (row.hasGarage && row.hasParking) return "garage + parking";
+  if (row.hasGarage) return "garage";
+  if (row.hasParking) return "parking";
+  return row.parking ?? null;
+}
+
+function formatAvailabilityLabel(row: {
+  availabilityStatus: string | null;
+  availabilityDate: Date | null;
+  availability?: string | null;
+}) {
+  if (!row.availabilityStatus) return row.availability ?? null;
+  if (row.availabilityStatus === "availableNow") return "available immediately";
+  if (row.availabilityStatus === "availableFromDate") {
+    const date = row.availabilityDate ? row.availabilityDate.toISOString().slice(0, 10) : null;
+    return date ? `from ${date}` : "available from date";
+  }
+  return null;
+}
+
 function toListingCardDto(row: Awaited<ReturnType<typeof findListingCards>>[number]): ListingCardDto {
   const cover = row.photos[0] ?? null;
 
@@ -72,8 +93,8 @@ function toListingCardDto(row: Awaited<ReturnType<typeof findListingCards>>[numb
     },
     registrationStatus: row.registrationStatus,
     furnishing: row.furnishing,
-    parking: row.parking,
-    availability: row.availability,
+    parking: formatParkingLabel(row),
+    availability: formatAvailabilityLabel(row),
     imageUrl: cover?.url ?? null,
     imageAlt: cover?.alt ?? null,
     isPromoted: row.isPromoted,
@@ -177,7 +198,7 @@ export async function getListingDetail(ctx: TRPCContext, input: z.infer<typeof l
       rooms: row.rooms,
       heating: row.heating,
       furnishing: row.furnishing,
-      parking: row.parking
+      parking: formatParkingLabel(row)
     },
     legal: {
       registrationStatus: row.registrationStatus
