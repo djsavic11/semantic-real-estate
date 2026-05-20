@@ -7,6 +7,15 @@ import type { ListingCardDto } from "@/server/services/listingsService";
 
 type TransactionType = "sale" | "rent";
 type PropertyType = "apartment" | "house" | "office" | "land" | "garageParking";
+type SortBy =
+  | "recommended"
+  | "newest"
+  | "priceAsc"
+  | "priceDesc"
+  | "areaAsc"
+  | "areaDesc"
+  | "pricePerSqmAsc"
+  | "pricePerSqmDesc";
 
 const selectClassName =
   "w-full appearance-none rounded-md border border-slate-200 bg-white bg-[length:0.4em_0.4em,0.4em_0.4em,2.5em_2.5em] bg-[position:calc(100%-1rem)_50%,calc(100%-0.75rem)_50%,100%_0] bg-no-repeat py-2 pl-3 pr-12 text-sm shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200 [background-image:linear-gradient(45deg,transparent_50%,rgb(100_116_139)_50%),linear-gradient(135deg,rgb(100_116_139)_50%,transparent_50%),linear-gradient(to_right,transparent,transparent)]";
@@ -14,6 +23,7 @@ const selectClassName =
 type SearchFormState = {
   transactionType: TransactionType;
   propertyType: PropertyType;
+  sortBy: SortBy;
   city: "" | "Novi Sad" | "Belgrade";
   neighborhood: string;
   priceMin: string;
@@ -48,7 +58,7 @@ function buildSearchInput(state: SearchFormState) {
   const base: Record<string, unknown> = {
     transactionType: state.transactionType,
     propertyType: state.propertyType,
-    sortBy: "recommended",
+    sortBy: state.sortBy,
     limit: 30
   };
 
@@ -208,6 +218,7 @@ export function StructuredSearch({
   const defaultState: SearchFormState = {
     transactionType: "sale",
     propertyType: "apartment",
+    sortBy: "recommended",
     city: "",
     neighborhood: "",
     priceMin: "",
@@ -466,16 +477,42 @@ export function StructuredSearch({
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => void runSearch()}
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-70"
-              disabled={resultsPending}
-            >
-              {preCountPending ? "Updating…" : `Show ${preCount.toLocaleString("en-US")} listings`}
-            </button>
-            <div className="text-sm text-slate-600">{results.length} shown</div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="w-full sm:w-56">
+              <Field label="Sort">
+                <select
+                  className={selectClassName}
+                  value={state.sortBy}
+                  onChange={(event) =>
+                    setState((prev) => ({
+                      ...prev,
+                      sortBy: event.target.value as SortBy
+                    }))
+                  }
+                >
+                  <option value="recommended">Recommended</option>
+                  <option value="newest">Newest</option>
+                  <option value="priceAsc">Price: Low to high</option>
+                  <option value="priceDesc">Price: High to low</option>
+                  <option value="areaAsc">Area: Small to large</option>
+                  <option value="areaDesc">Area: Large to small</option>
+                  <option value="pricePerSqmAsc">€/m²: Low to high</option>
+                  <option value="pricePerSqmDesc">€/m²: High to low</option>
+                </select>
+              </Field>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => void runSearch()}
+                className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-70"
+                disabled={resultsPending}
+              >
+                {preCountPending ? "Updating…" : `Show ${preCount.toLocaleString("en-US")} listings`}
+              </button>
+              <div className="text-sm text-slate-600">{results.length} shown</div>
+            </div>
           </div>
         </div>
 

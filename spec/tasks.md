@@ -506,7 +506,7 @@ Suggested verification:
 
 ### T-18 — Add sorting controls and behavior
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 2 — Structured Search
 
