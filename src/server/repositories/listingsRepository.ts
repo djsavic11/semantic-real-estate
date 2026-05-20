@@ -1,4 +1,46 @@
-import type { ListingStatus, PrismaClient, PropertyType, TransactionType } from "@prisma/client";
+import type {
+  ListingStatus,
+  Prisma,
+  PrismaClient,
+  PropertyType,
+  TransactionType
+} from "@prisma/client";
+
+const listingCardSelect = {
+  id: true,
+  title: true,
+  transactionType: true,
+  propertyType: true,
+  propertySubtype: true,
+  priceAmount: true,
+  currency: true,
+  pricePeriod: true,
+  pricePerSqm: true,
+  area: true,
+  rooms: true,
+  heating: true,
+  locationPrimary: true,
+  locationSecondary: true,
+  neighborhood: true,
+  registrationStatus: true,
+  furnishing: true,
+  parking: true,
+  availability: true,
+  availabilityStatus: true,
+  availabilityDate: true,
+  hasParking: true,
+  hasGarage: true,
+  parkingIncluded: true,
+  parkingPrice: true,
+  isPromoted: true,
+  createdAt: true,
+  updatedAt: true,
+  photos: {
+    orderBy: { order: "asc" as const },
+    take: 1,
+    select: { url: true, alt: true }
+  }
+} satisfies Prisma.ListingSelect;
 
 export type ListingCardDbRow = {
   id: string;
@@ -36,41 +78,7 @@ export async function findListingCards(prisma: PrismaClient, limit: number) {
   return prisma.listing.findMany({
     take: limit,
     orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      title: true,
-      transactionType: true,
-      propertyType: true,
-      propertySubtype: true,
-      priceAmount: true,
-      currency: true,
-      pricePeriod: true,
-      pricePerSqm: true,
-      area: true,
-      rooms: true,
-      heating: true,
-      locationPrimary: true,
-      locationSecondary: true,
-      neighborhood: true,
-      registrationStatus: true,
-      furnishing: true,
-      parking: true,
-      availability: true,
-      availabilityStatus: true,
-      availabilityDate: true,
-      hasParking: true,
-      hasGarage: true,
-      parkingIncluded: true,
-      parkingPrice: true,
-      isPromoted: true,
-      createdAt: true,
-      updatedAt: true,
-      photos: {
-        orderBy: { order: "asc" },
-        take: 1,
-        select: { url: true, alt: true }
-      }
-    }
+    select: listingCardSelect
   });
 }
 
@@ -123,40 +131,30 @@ export async function findSimilarListingCardCandidates(
       ...(locationOr.length ? { OR: locationOr } : {})
     },
     orderBy: [{ createdAt: "desc" }],
-    select: {
-      id: true,
-      title: true,
-      transactionType: true,
-      propertyType: true,
-      propertySubtype: true,
-      priceAmount: true,
-      currency: true,
-      pricePeriod: true,
-      pricePerSqm: true,
-      area: true,
-      rooms: true,
-      heating: true,
-      locationPrimary: true,
-      locationSecondary: true,
-      neighborhood: true,
-      registrationStatus: true,
-      furnishing: true,
-      parking: true,
-      availability: true,
-      availabilityStatus: true,
-      availabilityDate: true,
-      hasParking: true,
-      hasGarage: true,
-      parkingIncluded: true,
-      parkingPrice: true,
-      isPromoted: true,
-      createdAt: true,
-      updatedAt: true,
-      photos: {
-        orderBy: { order: "asc" },
-        take: 1,
-        select: { url: true, alt: true }
-      }
-    }
+    select: listingCardSelect
+  });
+}
+
+export async function countListings(prisma: PrismaClient, where: Prisma.ListingWhereInput) {
+  return prisma.listing.count({ where });
+}
+
+export async function searchListingCards(
+  prisma: PrismaClient,
+  {
+    where,
+    orderBy,
+    limit
+  }: {
+    where: Prisma.ListingWhereInput;
+    orderBy: Prisma.ListingOrderByWithRelationInput[];
+    limit: number;
+  }
+) {
+  return prisma.listing.findMany({
+    take: limit,
+    where,
+    orderBy,
+    select: listingCardSelect
   });
 }

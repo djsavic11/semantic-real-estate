@@ -386,7 +386,7 @@ Implementation notes:
 
 ### T-15 — Add structured search + pre-count API
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 2 — Structured Search
 

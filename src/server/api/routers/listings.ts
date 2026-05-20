@@ -3,7 +3,10 @@ import {
   getListingCards,
   getListingDetail,
   listingByIdInputSchema,
-  listingsListInputSchema
+  listingsListInputSchema,
+  listingsSearchInputSchema,
+  preCountListings,
+  searchListings
 } from "@/server/services/listingsService";
 
 export const listingsRouter = createTRPCRouter({
@@ -12,6 +15,11 @@ export const listingsRouter = createTRPCRouter({
   }),
   byId: publicProcedure.input(listingByIdInputSchema).query(({ ctx, input }) => {
     return getListingDetail(ctx, input);
+  }),
+  preCount: publicProcedure.input(listingsSearchInputSchema).query(({ ctx, input }) => {
+    return preCountListings(ctx, input);
+  }),
+  search: publicProcedure.input(listingsSearchInputSchema).query(({ ctx, input }) => {
+    return searchListings(ctx, input);
   })
 });
-
