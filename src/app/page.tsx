@@ -1,50 +1,43 @@
-import { ListingCard } from "@/components/listings/ListingCard";
 import { createTRPCContext } from "@/server/api/trpc";
 import {
-  getListingCards,
-  listingsListInputSchema,
+  listingsSearchInputSchema,
+  preCountListings,
+  searchListings,
   type ListingCardDto
 } from "@/server/services/listingsService";
+import { StructuredSearch } from "@/components/search/StructuredSearch";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   let listings: ListingCardDto[] = [];
+  let preCount = 0;
   let dbError: string | null = null;
 
   try {
     const ctx = createTRPCContext();
-    const input = listingsListInputSchema.parse({ limit: 30 });
-    listings = await getListingCards(ctx, input);
+    const input = listingsSearchInputSchema.parse({
+      transactionType: "sale",
+      propertyType: "apartment",
+      limit: 30,
+      sortBy: "recommended"
+    });
+    preCount = await preCountListings(ctx, input);
+    listings = await searchListings(ctx, input);
   } catch (error) {
     dbError = error instanceof Error ? error.message : String(error);
   }
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-10">
-      <header className="flex items-end justify-between gap-6">
-        <div>
-          <h1 className="text-balance text-2xl font-semibold tracking-tight">
-            AI Real Estate Semantic Search
-          </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Seeded listings (Milestone 1). Search and filters arrive next.
-          </p>
-        </div>
-        <div className="text-sm text-slate-600">{listings.length} results</div>
-      </header>
-
       {dbError ? (
-        <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           Database not available: {dbError}
         </div>
-      ) : null}
+      ) : (
+        <StructuredSearch initialResults={listings} initialPreCount={preCount} />
+      )}
 
-      <section className="mt-6 grid grid-cols-1 gap-4">
-        {listings.map((listing) => (
-          <ListingCard key={listing.id} listing={listing} />
-        ))}
-      </section>
     </main>
   );
 }

@@ -430,7 +430,7 @@ Implementation notes:
 
 ### T-16 — Build the structured search UI shell
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 2 — Structured Search
 
