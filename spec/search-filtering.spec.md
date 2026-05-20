@@ -25,10 +25,11 @@ Changing this field can affect the available filters; for example, for rentals w
 
 | Field          | Type | Values                                                  |
 | -------------- | ---: | ------------------------------------------------------- |
-| `propertyType` | enum | `apartment`, `house`, `office`, `land`, `garageParking` |
+| `propertyType` | enum | `all`, `apartment`, `house`, `office`, `land`, `garageParking` |
 
 Labels:
 
+- All
 - Apartments
 - Houses
 - Commercial
@@ -36,6 +37,10 @@ Labels:
 - Garages / parking
 
 Default value: `apartment`.
+
+Behavior:
+
+- When `propertyType = all`, the system does not apply a property type filter (results include all property types).
 
 ---
 

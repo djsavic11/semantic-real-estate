@@ -581,6 +581,76 @@ Notes:
 
 ---
 
+### T-20 — Add “All” property type option
+
+State: Done [x]
+
+Milestone: Milestone 2 — Structured Search
+
+Goal: Allow selecting an “All” option for property type so results can include all property types.
+
+Spec references:
+
+- `spec/search-filtering.spec.md` “Property type”: adds `all` option and defines behavior.
+
+In scope:
+
+- Add an “All” option to the property type selector in the structured search UI.
+- Ensure selecting “All” does not send a `propertyType` filter to the search/pre-count APIs.
+- Keep default `propertyType = apartment` unchanged.
+
+Out of scope:
+
+- Changing the default property type.
+- Changing the database schema or backfilling listing property types.
+
+Acceptance checks:
+
+- Selecting “All” yields mixed property types (when the dataset contains multiple types).
+- Pre-count and search results behave consistently with “All” selected.
+
+Suggested verification:
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+- Manual browser check: select “All”, observe mixed types.
+
+### T-21 — Expand seed data to 100–200 listings + extend seed image pool (budget-safe)
+
+State: Todo [ ]
+
+Milestone: Milestone 1/2 support — Demo data quality
+
+Goal: Improve demo richness by increasing the number and variety of seeded listings, and extend the photo pool without incurring AI image generation cost.
+
+Spec references:
+
+- `spec/spec.md` section 11: the app should work with seeded listing data.
+- `spec/listing-card.spec.md`: seed data should cover required and fallback states.
+
+In scope:
+
+- Expand the deterministic listing variant generator to seed ~100–200 listings.
+- Generate a small set of additional “seed-real” image variants locally from existing images (no new AI generation), and update the deterministic mapping pool size accordingly.
+- Keep seed output deterministic and repeatable.
+
+Out of scope:
+
+- New listing fields or schema changes.
+- Semantic embeddings or search indexing.
+
+Acceptance checks:
+
+- `npm run db:seed` seeds ~100–200 listings successfully.
+- Listing cards render with a wider variety of property types, statuses, and photo/no-photo cases.
+
+Suggested verification:
+
+- `npm run db:seed`
+- `npm run typecheck`
+- Manual browser check: load home and scroll results.
+
 ## Decisions
 
 Record non-obvious trade-offs that git commit messages don't capture. Format: `D-N (T-N): chose X over Y because Z`.

@@ -6,7 +6,7 @@ import { ListingCard } from "@/components/listings/ListingCard";
 import type { ListingCardDto } from "@/server/services/listingsService";
 
 type TransactionType = "sale" | "rent";
-type PropertyType = "apartment" | "house" | "office" | "land" | "garageParking";
+type PropertyType = "all" | "apartment" | "house" | "office" | "land" | "garageParking";
 type SortBy =
   | "recommended"
   | "newest"
@@ -57,10 +57,13 @@ function parseIntOrUndefined(value: string) {
 function buildSearchInput(state: SearchFormState) {
   const base: Record<string, unknown> = {
     transactionType: state.transactionType,
-    propertyType: state.propertyType,
     sortBy: state.sortBy,
     limit: 30
   };
+
+  if (state.propertyType !== "all") {
+    base.propertyType = state.propertyType;
+  }
 
   if (state.city) {
     base.locations = [
@@ -583,6 +586,7 @@ export function StructuredSearch({
                 }))
               }
             >
+              <option value="all">All</option>
               <option value="apartment">Apartments</option>
               <option value="house">Houses</option>
               <option value="office">Commercial</option>
