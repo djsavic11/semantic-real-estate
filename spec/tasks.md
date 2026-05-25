@@ -789,7 +789,7 @@ Suggested verification:
 
 ### T-26 — Add manual data migration path to RDS
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 3 — AWS Demo Deployment
 
