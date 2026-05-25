@@ -754,7 +754,7 @@ Suggested verification:
 
 ### T-25 — Define Amplify Hosting stack for Next.js SSR
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 3 — AWS Demo Deployment
 
@@ -878,5 +878,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | D-13 | T-25 | deferred GitHub-backed Amplify CI/CD for this milestone while keeping the CDK/Amplify structure compatible with adding a GitHub source and branch deployment later |
 | D-14 | T-22 | chose `ts-node` over `tsx` for the CDK app runner because `tsx` attempted to create an IPC pipe that is blocked in this environment (`EPERM`) |
 | D-15 | T-23 | made the public Postgres inbound CIDR configurable via CDK context (`dbAllowedCidr`), defaulting to `0.0.0.0/0`, so the demo can be tightened without code changes |
+| D-16 | T-25 | used CodeCommit as the Amplify source provider so the milestone can deploy without GitHub integration while still using Amplify's required Git-based workflow for Next.js SSR |
 
 <!-- Add new decisions here as work progresses -->
