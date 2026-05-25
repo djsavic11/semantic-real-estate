@@ -822,7 +822,9 @@ Suggested verification:
 
 ### T-27 — Document and verify AWS demo deployment
 
-State: Todo [ ]
+State: Blocked [!]
+
+Blocker: CDK deploy/diff requires AWS credentials and an AWS account context; this agent environment cannot resolve an AWS account.
 
 Milestone: Milestone 3 — AWS Demo Deployment
 
