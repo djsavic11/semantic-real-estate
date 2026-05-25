@@ -21,3 +21,6 @@ pnpm-debug.log*
 
 # typescript
 *.tsbuildinfo
+
+# AWS CDK
+cdk.out

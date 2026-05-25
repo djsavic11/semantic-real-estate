@@ -125,9 +125,12 @@ The application should:
 
 - work with seeded listing data
 - support repeatable local development
+- remain deployable as a Next.js SSR application where tRPC procedures run server-side
+- access PostgreSQL through server-side Prisma code only; browser/client code must not connect directly to the database
 - keep normal UI as the primary interaction model
 - use AI as assistance, not as the entire interface
 - provide useful results even before advanced agentic features exist
+- support intermediate demos that use structured search before semantic search is implemented
 
 ## 12. Non-Goals
 

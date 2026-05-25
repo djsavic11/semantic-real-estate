@@ -268,7 +268,7 @@ Suggested verification:
 
 Implementation notes:
 
-- Keep the recommendation logic simple and local to the repository/service layer so Milestone 3 can replace or augment it later.
+- Keep the recommendation logic simple and local to the repository/service layer so the semantic search milestone can replace or augment it later.
 
 ### T-12 — Provide seeded listing photos
 
@@ -426,7 +426,7 @@ Suggested verification:
 
 Implementation notes:
 
-- For Milestone 2, treat `sortBy: recommended` as a deterministic non-semantic fallback (e.g. promoted-first + newest) until Milestone 3 replaces it with semantic ranking.
+- For Milestone 2, treat `sortBy: recommended` as a deterministic non-semantic fallback (e.g. promoted-first + newest) until Milestone 4 replaces it with semantic ranking.
 
 ### T-16 — Build the structured search UI shell
 
@@ -651,6 +651,212 @@ Suggested verification:
 - `npm run typecheck`
 - Manual browser check: load home and scroll results.
 
+### T-22 — Add AWS CDK app skeleton for eu-central-1
+
+State: Done [x]
+
+Milestone: Milestone 3 — AWS Demo Deployment
+
+Goal: Add the infrastructure-as-code foundation for the AWS demo deployment; implements spec change from 2026-05-26.
+
+Spec references:
+
+- `spec/spec.md` section 11: the app must remain deployable as Next.js SSR with server-side tRPC/Prisma database access.
+- `spec/plan.md` Milestone 3: AWS demo deployment targets `eu-central-1` and uses CDK.
+
+In scope:
+
+- Add an AWS CDK app under the planned infrastructure directory.
+- Configure the stack region as `eu-central-1`.
+- Add package scripts or documented commands needed to synthesize and deploy the CDK stack manually.
+- Keep the structure ready for later Amplify GitHub integration without adding it now.
+
+Out of scope:
+
+- GitHub-backed Amplify CI/CD, semantic search infrastructure, production private networking hardening, and application feature changes.
+
+Acceptance checks:
+
+- CDK can synthesize the stack locally.
+- The CDK app has a clear stack boundary for Amplify and RDS resources.
+
+Suggested verification:
+
+- CDK synth command documented by the task implementation.
+- `npm run typecheck`
+
+### T-23 — Define demo RDS PostgreSQL stack
+
+State: Todo [ ]
+
+Milestone: Milestone 3 — AWS Demo Deployment
+
+Goal: Provision the RDS PostgreSQL database needed by the deployed demo app; implements spec change from 2026-05-26.
+
+Spec references:
+
+- `spec/spec.md` section 11: PostgreSQL access goes through server-side Prisma only.
+- `spec/plan.md` Milestone 3 and build constraints: use Amazon RDS PostgreSQL with a public endpoint for the demo deployment.
+
+In scope:
+
+- Add CDK resources for a demo Amazon RDS PostgreSQL instance.
+- Configure public accessibility for the demo database.
+- Define minimal security group/database settings appropriate for a demo.
+- Output or document the connection values needed to assemble the production `DATABASE_URL`.
+
+Out of scope:
+
+- Private RDS networking, NAT/VPC endpoint production hardening, pgvector enablement, semantic embeddings, and automated backups beyond simple demo-safe defaults unless required by AWS.
+
+Acceptance checks:
+
+- CDK synth includes an RDS PostgreSQL instance.
+- The database configuration is clearly marked as demo-oriented public RDS.
+- The generated outputs/documentation are enough to run Prisma migrations manually.
+
+Suggested verification:
+
+- CDK synth command documented by the task implementation.
+
+### T-24 — Configure Prisma production database workflow
+
+State: Todo [ ]
+
+Milestone: Milestone 3 — AWS Demo Deployment
+
+Goal: Define the manual Prisma migration workflow for the RDS-backed demo deployment; implements spec change from 2026-05-26.
+
+Spec references:
+
+- `spec/spec.md` section 11: server-side Prisma is the only database access path.
+- `spec/plan.md` Milestone 3: Prisma migrations against RDS are manual for this milestone.
+
+In scope:
+
+- Add or document production-safe Prisma commands for applying existing migrations to RDS.
+- Document required environment variables for running migrations locally against the RDS database.
+- Confirm the current Prisma schema remains compatible with the AWS demo deployment.
+
+Out of scope:
+
+- Automated migration jobs, GitHub Actions, Amplify build-time migrations, semantic search migrations, and schema changes unrelated to deployment.
+
+Acceptance checks:
+
+- A human can follow the documented workflow to run existing Prisma migrations against RDS.
+- Migration commands avoid accidental local/prod confusion as much as practical for a manual demo workflow.
+
+Suggested verification:
+
+- `npx prisma validate`
+- Documentation review of the migration steps.
+
+### T-25 — Define Amplify Hosting stack for Next.js SSR
+
+State: Todo [ ]
+
+Milestone: Milestone 3 — AWS Demo Deployment
+
+Goal: Configure AWS Amplify Hosting for the current Next.js SSR app and tRPC API routes; implements spec change from 2026-05-26.
+
+Spec references:
+
+- `spec/spec.md` section 11: the app deploys as Next.js SSR with tRPC procedures running server-side.
+- `spec/plan.md` Milestone 3: Amplify hosts the Next.js SSR app with default HTTPS, API routes, CDN, and autoscaling.
+
+In scope:
+
+- Add CDK resources/configuration for an Amplify-hosted Next.js app where practical.
+- Define the build settings needed for the current Next.js application.
+- Configure minimal environment variables needed by the deployed app, including database connectivity placeholders.
+- Preserve a path for later GitHub-backed Amplify CI/CD without adding GitHub integration now.
+
+Out of scope:
+
+- Custom domain, multiple environments, GitHub connection, GitHub Actions, authentication, and semantic search deployment.
+
+Acceptance checks:
+
+- Amplify hosting configuration is represented in CDK or clearly documented where a one-time manual AWS step is unavoidable.
+- The build settings match the current Next.js app.
+- Required runtime environment variables are documented.
+
+Suggested verification:
+
+- CDK synth command documented by the task implementation.
+- `npm run build`
+
+### T-26 — Add manual data migration path to RDS
+
+State: Todo [ ]
+
+Milestone: Milestone 3 — AWS Demo Deployment
+
+Goal: Provide a repeatable way to get existing demo listing data into the RDS database; implements spec change from 2026-05-26.
+
+Spec references:
+
+- `spec/spec.md` section 11: the app works with seeded listing data and supports intermediate structured-search demos.
+- `spec/plan.md` Milestone 3: existing demo data must be available in RDS.
+
+In scope:
+
+- Document or script the approved manual process for populating RDS with the current deterministic seed/demo data.
+- Ensure the process is compatible with existing Prisma seed behavior or explicitly documents any RDS-specific differences.
+- Include verification steps for confirming the deployed database has listing records.
+
+Out of scope:
+
+- Real scraping, production data import pipelines, ongoing sync, and semantic embedding generation.
+
+Acceptance checks:
+
+- A fresh RDS database can be populated with demo listing data after migrations.
+- The verification path confirms non-empty listing data before app verification.
+
+Suggested verification:
+
+- `npm run db:seed` against a configured RDS `DATABASE_URL`
+- A documented Prisma/query check for listing count.
+
+### T-27 — Document and verify AWS demo deployment
+
+State: Todo [ ]
+
+Milestone: Milestone 3 — AWS Demo Deployment
+
+Goal: Complete the AWS demo deployment by documenting and verifying the deployed app end-to-end; implements spec change from 2026-05-26.
+
+Spec references:
+
+- `spec/spec.md` section 11: intermediate demos may use structured search before semantic search.
+- `spec/plan.md` Milestone 3 done criteria: deployed Amplify app reaches RDS through Prisma and supports current structured search.
+
+In scope:
+
+- Add deployment documentation covering CDK deploy, Amplify hosting, environment variables, manual Prisma migration, data migration, and verification.
+- Verify the deployed Amplify default HTTPS URL loads the app.
+- Verify the deployed tRPC/Next.js server-side runtime can query RDS through Prisma.
+- Verify the current structured search flow works against RDS data.
+- Note the deferred GitHub/Amplify CI/CD path and production hardening follow-ups.
+
+Out of scope:
+
+- Custom domains, multiple environments, automated CI/CD, private RDS migration, semantic search, and AI explanations/comparison.
+
+Acceptance checks:
+
+- Documentation is sufficient to reproduce the demo deployment manually.
+- The deployed app can be demoed from the Amplify default domain.
+- Current structured search returns RDS-backed results.
+
+Suggested verification:
+
+- Manual browser check of the Amplify URL.
+- Health/API check if available in the deployed app.
+- Structured search check against known seeded data.
+
 ## Decisions
 
 Record non-obvious trade-offs that git commit messages don't capture. Format: `D-N (T-N): chose X over Y because Z`.
@@ -668,5 +874,8 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | D-9 | T-11 | implemented similar-listings ranking in the service layer (deterministic sort by neighborhood match, then price/area deltas) to keep Prisma queries simple and easy to replace with vector similarity later |
 | D-10 | T-14 | kept legacy `parking`, `availability`, `heating`, and `furnishing` columns (adding new structured columns alongside) to avoid destructive migrations while still enabling Milestone 2 filter querying |
 | D-11 | T-21 | generated additional `public/seed-real/` images as local deterministic variants (crop/flip) to avoid extra AI image generation cost while still increasing visual variety |
+| D-12 | T-23 | accepted a public RDS PostgreSQL endpoint for the AWS demo so Amplify-hosted Next.js SSR/API routes can reach Prisma without introducing a separate VPC-aware backend; later production hardening should revisit private database networking |
+| D-13 | T-25 | deferred GitHub-backed Amplify CI/CD for this milestone while keeping the CDK/Amplify structure compatible with adding a GitHub source and branch deployment later |
+| D-14 | T-22 | chose `ts-node` over `tsx` for the CDK app runner because `tsx` attempted to create an IPC pipe that is blocked in this environment (`EPERM`) |
 
 <!-- Add new decisions here as work progresses -->

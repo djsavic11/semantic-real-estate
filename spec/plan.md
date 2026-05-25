@@ -56,7 +56,7 @@ These files replace the earlier short milestone-level assumptions for those doma
 
 - PostgreSQL
 - Prisma
-- pgvector
+- pgvector for the later semantic search milestone
 
 ### AI
 
@@ -197,7 +197,33 @@ Done when:
 - user can search/filter listings without semantic search
 - filter behavior, result pre-counts, chips, reset behavior, and sorting match `spec/search-filtering.spec.md`
 
-## Milestone 3 — Semantic Search
+## Milestone 3 — AWS Demo Deployment
+
+Goal: deploy the current structured-search application to AWS before semantic search.
+
+Tasks:
+
+- add AWS CDK app and stack structure targeting `eu-central-1`
+- define AWS Amplify Hosting for the Next.js SSR app, including Next.js API routes used by tRPC
+- define Amazon RDS PostgreSQL for the production demo database
+- keep tRPC inside the Next.js runtime and use Prisma for server-side database access
+- configure one demo environment with minimal Amplify/RDS environment configuration
+- use a public RDS endpoint for this demo deployment
+- document manual Prisma migration execution against RDS
+- document and execute migration of existing seed/demo data into RDS
+- keep the stack compatible with a later GitHub-backed Amplify CI/CD integration, without implementing GitHub integration now
+- add deployment and verification notes
+
+Done when:
+
+- CDK can deploy the AWS demo infrastructure in `eu-central-1`
+- Amplify hosts the Next.js SSR app over its default HTTPS domain
+- Next.js API routes/tRPC can access RDS PostgreSQL through Prisma
+- existing demo data is available in RDS
+- the deployed app can run the current structured search flow
+- deployment documentation covers manual CDK deploy, manual Prisma migration/data migration, required environment variables, and the deferred GitHub/Amplify CI/CD path
+
+## Milestone 4 — Semantic Search
 
 Goal: natural-language search works.
 
@@ -214,7 +240,7 @@ Done when:
 
 - queries like “quiet family apartment near parks” return plausible results
 
-## Milestone 4 — AI Explanations and Comparison
+## Milestone 5 — AI Explanations and Comparison
 
 Goal: results become explainable and comparable.
 
@@ -231,7 +257,7 @@ Done when:
 - search results include useful explanations
 - user can compare 2–3 listings
 
-## Milestone 5 — Portfolio Polish
+## Milestone 6 — Portfolio Polish
 
 Goal: project becomes demo-ready.
 
@@ -248,24 +274,23 @@ Done when:
 
 - project can be understood by an interviewer/recruiter in 3 minutes
 
-## Milestone 6 — Optional AWS Deployment
+## Milestone 7 — Production Hardening
 
-Goal: add production-minded deployment story.
+Goal: improve the deployment architecture after the AWS demo path exists.
 
 Tasks:
 
-- add AWS CDK skeleton
-- define app hosting strategy
-- define RDS PostgreSQL setup
-- add environment/secrets strategy
-- add deployment notes
-- add basic logging notes
+- evaluate moving RDS to private subnets
+- introduce a VPC-aware backend/runtime path if private database access is required
+- add GitHub-backed Amplify CI/CD
+- improve environment/secrets management
+- add production logging and monitoring notes
 
 Done when:
 
-- repository contains credible AWS deployment architecture and documentation
+- the demo deployment has a documented path toward a stronger production security and CI/CD posture
 
-## Milestone 7 — Optional AG-UI / CopilotKit Layer
+## Milestone 8 — Optional AG-UI / CopilotKit Layer
 
 Goal: experiment with AI-native UX after core app works.
 
@@ -284,7 +309,13 @@ Done when:
 
 ## 7. Build Constraints
 
-- Do not add authentication before semantic search works.
+- AWS demo deployment may happen before semantic search.
+- Do not add semantic search, pgvector migrations, embeddings, vector ranking, or AI explanations to the AWS demo deployment milestone.
+- Public RDS is allowed only for the AWS demo deployment; production hardening should revisit private database networking and VPC-aware runtime options.
+- Keep AWS infrastructure in CDK and target `eu-central-1` unless the plan is changed.
+- Keep the AWS demo to one environment.
+- Do not implement GitHub-backed Amplify CI/CD in the AWS demo milestone, but keep the Amplify/CDK structure compatible with adding it later.
+- Do not add authentication before semantic search works unless explicitly re-scoped.
 - Do not add map integration in Phase 1.
 - Do not add real scraping in Phase 1.
 - Do not add AG-UI before the core app is demo-ready.
@@ -341,6 +372,6 @@ A milestone is done when:
 
 ## 10. Immediate Next Action
 
-Start with Milestone 0.
+Continue with Milestone 3 — AWS Demo Deployment.
 
-Do not start semantic search, AWS, or AG-UI until the local app shell, database, and basic listing UI are working.
+Do not start semantic search, AI explanations/comparison, production hardening, GitHub-backed Amplify CI/CD, or AG-UI until the AWS demo deployment milestone is complete or explicitly re-scoped.
