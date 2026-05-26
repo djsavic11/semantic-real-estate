@@ -11,6 +11,7 @@ export class SemanticRealstateAmplifyStack extends cdk.Stack {
     });
 
     const app = new amplify.App(this, "HostingApp", {
+      platform: amplify.Platform.WEB_COMPUTE,
       sourceCodeProvider: new amplify.CodeCommitSourceCodeProvider({
         repository
       })
