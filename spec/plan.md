@@ -203,7 +203,7 @@ Goal: deploy the current structured-search application to AWS before semantic se
 
 Tasks:
 
-- add AWS CDK app and stack structure targeting `eu-central-1`
+- add AWS CDK app and stack structure targeting `eu-west-1`
 - define AWS Amplify Hosting for the Next.js SSR app, including Next.js API routes used by tRPC
 - define Amazon RDS PostgreSQL for the production demo database
 - keep tRPC inside the Next.js runtime and use Prisma for server-side database access
@@ -216,7 +216,7 @@ Tasks:
 
 Done when:
 
-- CDK can deploy the AWS demo infrastructure in `eu-central-1`
+- CDK can deploy the AWS demo infrastructure in `eu-west-1`
 - Amplify hosts the Next.js SSR app over its default HTTPS domain
 - Next.js API routes/tRPC can access RDS PostgreSQL through Prisma
 - existing demo data is available in RDS
@@ -312,7 +312,7 @@ Done when:
 - AWS demo deployment may happen before semantic search.
 - Do not add semantic search, pgvector migrations, embeddings, vector ranking, or AI explanations to the AWS demo deployment milestone.
 - Public RDS is allowed only for the AWS demo deployment; production hardening should revisit private database networking and VPC-aware runtime options.
-- Keep AWS infrastructure in CDK and target `eu-central-1` unless the plan is changed.
+- Keep AWS infrastructure in CDK and target `eu-west-1` unless the plan is changed.
 - Keep the AWS demo to one environment.
 - Do not implement GitHub-backed Amplify CI/CD in the AWS demo milestone, but keep the Amplify/CDK structure compatible with adding it later.
 - Do not add authentication before semantic search works unless explicitly re-scoped.

@@ -859,6 +859,43 @@ Suggested verification:
 - Health/API check if available in the deployed app.
 - Structured search check against known seeded data.
 
+### T-28 — Retarget AWS CDK demo deployment to eu-west-1
+
+State: Todo [ ]
+
+Milestone: Milestone 3 — AWS Demo Deployment
+
+Goal: Align the AWS demo deployment region with the updated plan target `eu-west-1`; implements spec change from 2026-05-26.
+
+Spec references:
+
+- `spec/spec.md` section 11: the app remains deployable as a Next.js SSR application with server-side Prisma database access.
+- `spec/plan.md` Milestone 3: AWS demo deployment now targets `eu-west-1`.
+- `spec/plan.md` section 7: AWS infrastructure remains in CDK and targets the planned region.
+
+In scope:
+
+- Update the CDK app environment region from `eu-central-1` to `eu-west-1`.
+- Refresh or remove stale CDK context tied to `eu-central-1` if it affects synthesis or deployment.
+- Update AWS demo documentation that instructs humans to bootstrap, deploy, or verify in `eu-central-1`.
+- Keep the existing Amplify, CodeCommit, RDS, Prisma migration, and data migration approach unchanged.
+
+Out of scope:
+
+- Deploying the stack, changing AWS account, changing database topology, adding private networking, adding GitHub-backed Amplify CI/CD, or implementing semantic search.
+
+Acceptance checks:
+
+- CDK app and docs consistently target `eu-west-1` for the AWS demo deployment.
+- CDK synthesis succeeds after the region change.
+- Existing application build behavior is unchanged.
+
+Suggested verification:
+
+- `npm run typecheck`
+- `npm run synth`
+- `npm run diff` if AWS credentials and bootstrap context are available for `eu-west-1`.
+
 ## Decisions
 
 Record non-obvious trade-offs that git commit messages don't capture. Format: `D-N (T-N): chose X over Y because Z`.
@@ -881,5 +918,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | D-14 | T-22 | chose `ts-node` over `tsx` for the CDK app runner because `tsx` attempted to create an IPC pipe that is blocked in this environment (`EPERM`) |
 | D-15 | T-23 | made the public Postgres inbound CIDR configurable via CDK context (`dbAllowedCidr`), defaulting to `0.0.0.0/0`, so the demo can be tightened without code changes |
 | D-16 | T-25 | used CodeCommit as the Amplify source provider so the milestone can deploy without GitHub integration while still using Amplify's required Git-based workflow for Next.js SSR |
+| D-17 | T-28 | retargeted the AWS demo region to `eu-west-1` because the local AWS login/bootstrap context is aligned there for this deployment attempt |
 
 <!-- Add new decisions here as work progresses -->
