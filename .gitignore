@@ -24,3 +24,5 @@ pnpm-debug.log*
 
 # AWS CDK
 cdk.out
+infra/cdk/cdk.context.json
+infra/cdk/dist
