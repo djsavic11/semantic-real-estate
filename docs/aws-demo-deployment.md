@@ -9,7 +9,7 @@ This document describes a manual deployment path for the AWS demo milestone:
 ## Prerequisites
 
 - AWS credentials configured locally for the target account.
-- CDK bootstrap completed for `eu-central-1`.
+- CDK bootstrap completed for `eu-west-1`.
 - Node.js tooling available to run the CDK app.
 
 ## 1) Deploy infrastructure (CDK)
@@ -63,4 +63,3 @@ Verify from the Amplify default domain:
 - Home page loads and renders listings.
 - Structured search runs and returns results.
 - Health endpoint responds: `/api/health`.
-

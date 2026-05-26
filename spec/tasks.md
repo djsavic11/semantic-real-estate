@@ -861,7 +861,7 @@ Suggested verification:
 
 ### T-28 — Retarget AWS CDK demo deployment to eu-west-1
 
-State: Todo [ ]
+State: Done [x]
 
 Milestone: Milestone 3 — AWS Demo Deployment
 

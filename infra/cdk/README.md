@@ -18,5 +18,4 @@ From `infra/cdk/`:
 - Diff: `npm run diff`
 - Destroy: `npm run destroy`
 
-The CDK app targets region `eu-central-1`.
-
+The CDK app targets region `eu-west-1`.
