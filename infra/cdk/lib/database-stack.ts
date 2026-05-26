@@ -32,7 +32,7 @@ export class SemanticRealstateDatabaseStack extends cdk.Stack {
 
     const db = new rds.DatabaseInstance(this, "Postgres", {
       engine: rds.DatabaseInstanceEngine.postgres({
-        version: rds.PostgresEngineVersion.VER_16_3
+        version: rds.PostgresEngineVersion.VER_16_6
       }),
       instanceType: ec2.InstanceType.of(
         ec2.InstanceClass.BURSTABLE3,
