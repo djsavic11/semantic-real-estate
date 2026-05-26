@@ -4,6 +4,8 @@ AWS Amplify Hosting uses a Git-based workflow to build and deploy SSR Next.js ap
 
 The CDK Amplify app is configured with `WEB_COMPUTE` hosting so Next.js SSR pages and API routes run as Amplify compute resources instead of being deployed as static-only assets.
 
+The root `amplify.yml` writes `DATABASE_URL` to `.env.production` during the build so the Next.js server runtime can load Prisma database configuration.
+
 ## CDK outputs
 
 After deploying the Amplify stack, note these outputs:
