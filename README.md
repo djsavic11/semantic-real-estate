@@ -33,6 +33,13 @@ Work queue: `spec/tasks.md`
 - Open the app:
   - `http://localhost:3000`
 
+## Database Browser
+
+- Open Prisma Studio to inspect the local database:
+  - `npx prisma studio`
+
+- Prisma Studio will start a local web UI where you can browse tables such as `Listing` and `ListingPhoto`.
+
 ## Health Check
 
 - API health (tRPC-backed convenience route):
