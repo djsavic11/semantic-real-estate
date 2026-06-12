@@ -896,6 +896,55 @@ Suggested verification:
 - `npm run synth`
 - `npm run diff` if AWS credentials and bootstrap context are available for `eu-west-1`.
 
+### T-29 — Enrich seed corpus for semantic search PoC
+
+State: Done [x]
+
+Milestone: Pre-Milestone 4 — Semantic Search corpus preparation
+
+Goal: Improve the deterministic seed data so natural-language semantic search has a richer, more realistic corpus to rank before embeddings are generated.
+
+Spec references:
+
+- `spec/spec.md` sections 2, 3, and 13: semantic search should understand natural-language preferences such as quiet neighborhoods, family fit, parks/schools, pets, value, and move-in readiness.
+- `spec/spec.md` section 10: AI behavior must stay grounded in listing data and avoid inventing missing facts.
+- `spec/spec.md` section 11: the app should work with seeded listing data and support repeatable local development.
+- `spec/plan.md` Milestone 4: semantic search will generate embeddings for seeded listings and return plausible results for queries like “quiet family apartment near parks”.
+
+In scope:
+
+- Update `prisma/seed.mjs` so it seeds up to about 200 deterministic listings.
+- Enrich listing titles/descriptions with semantic intent signals for PoC queries, including quiet family apartments near parks/schools, student studios near transport or universities, pet-friendly rentals, move-in-ready homes, work-from-home layouts, good-value listings, luxury new-builds, renovation/investor opportunities, small office spaces, and weekend-house land plots.
+- Add near-match and poor-match records so semantic ranking can demonstrate meaningful differences instead of only obvious matches.
+- Keep apartments for sale and rent as the clear majority of seeded records.
+- Keep scarce property types, especially garage/parking and land, intentionally rare so they remain edge cases instead of dominating search results.
+- Preserve deterministic output and existing photo/no-photo fallback coverage.
+
+Out of scope:
+
+- Adding embedding columns, pgvector migrations, vector indexes, query embeddings, semantic ranking, or AI explanations.
+- Adding new listing schema fields unless a separate spec/plan change is approved.
+- Importing real scraped listings or using external data sources.
+- Increasing the seed image pool with new AI-generated images.
+
+Acceptance checks:
+
+- `npm run db:seed` creates no more than about 200 listings successfully.
+- Seeded data contains enough semantically rich descriptions to support demo queries for family, student, pet-friendly, parking, investor, renovation, work-from-home, luxury, budget, and transport-oriented intents.
+- Apartments for sale/rent make up the dominant share of records, while garage/parking and land records remain a small minority.
+- Existing structured search/filter demos continue to have varied statuses, prices, locations, photos, and fallback cases.
+
+Suggested verification:
+
+- `npm run db:seed`
+- `npm run typecheck`
+- Manual spot-check of seeded records for expected semantic scenarios and property-type distribution.
+
+Implementation notes:
+
+- Prefer deterministic archetype/template generation over ad hoc random text so the semantic PoC remains repeatable locally and on RDS.
+- This task should be completed before Milestone 4 embedding generation so the initial embedding corpus represents the final PoC demo scenarios.
+
 ## Decisions
 
 Record non-obvious trade-offs that git commit messages don't capture. Format: `D-N (T-N): chose X over Y because Z`.
@@ -919,5 +968,6 @@ Record non-obvious trade-offs that git commit messages don't capture. Format: `D
 | D-15 | T-23 | made the public Postgres inbound CIDR configurable via CDK context (`dbAllowedCidr`), defaulting to `0.0.0.0/0`, so the demo can be tightened without code changes |
 | D-16 | T-25 | used CodeCommit as the Amplify source provider so the milestone can deploy without GitHub integration while still using Amplify's required Git-based workflow for Next.js SSR |
 | D-17 | T-28 | retargeted the AWS demo region to `eu-west-1` because the local AWS login/bootstrap context is aligned there for this deployment attempt |
+| D-18 | T-29 | replaced the generic seed variant loop with deterministic semantic archetypes so the future embedding corpus reflects intentional query scenarios and keeps apartments dominant without relying on random text generation |
 
 <!-- Add new decisions here as work progresses -->
